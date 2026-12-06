@@ -7,6 +7,53 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [1.6.0] - 2026-12-06
+
+Call diagnostics, on top of the diagnostics endpoints published in the
+2026-12-04 API release.
+
+Tool count: **169** (was 167). Resources: **39** (unchanged). No tool or
+resource was removed or renamed.
+
+### Added
+
+- **`get-participant-diagnostics`**: fetches a participant's WebRTC stats
+  dump and client logs and summarises media quality (loss, jitter, RTT, relay
+  path, stalls). It also names known client-side problems: camera/microphone
+  errors (including a refused camera/microphone request), hung permission
+  prompts, autoplay blocks, audio attached but not playing, output-device
+  mismatch and the client's own weak-connection warning (#76, #79).
+- **`get-session-diagnostics`**: the same checks across a session's
+  participants. To stay within the API's 30/min diagnostics rate limit it
+  checks 12 participants per call, pages with `offset`/`nextOffset`, and
+  stops at the first 429 (`checked: false` with `retryAfterSeconds`) (#76).
+- **Usage logging**: one `tool_call` info line per tool call (tool, outcome,
+  duration, API status, short session id, developer-key fingerprint, MCP
+  client name). It never logs tool arguments or results (#78).
+- API requests send `User-Agent: ds-mcp-server/<version>` (#78).
+
+### Fixed
+
+- A WebRTC stats 404 is now explained correctly: the API serves the stats only
+  once the session has been archived, about 5–8 minutes after the last
+  participant leaves (or straight away if the host ends the session). Before
+  this, an agent asking right after a call could report that the participant
+  never connected (#81).
+- OAuth discovery follows RFC 9728 more strictly: `resource_metadata` in the
+  401's `WWW-Authenticate` is an absolute URL, and
+  `/.well-known/oauth-protected-resource/mcp` serves metadata for the `/mcp`
+  endpoint. Clients connecting at `/` are unaffected (#80).
+
+### Changed
+
+- `openapi-stored.yaml` refreshed from the 2026-12-04 published spec. The
+  three new participant-ban operations are tracked in #82 (#83).
+- Dependencies: cross-spawn 7.1.2 (#84); dev-only overrides glob ^14.0.6 and
+  minimatch 11.0.10 (#87). `npm audit` reports 0.
+- CI: the post-deploy check also verifies the OAuth protected-resource
+  metadata, and a manual `smoke.yml` workflow runs `npm run smoke` against
+  dev (#74).
+
 ## [1.5.0] - 2026-11-22
 
 Completes API coverage (#26): every operation in the published OpenAPI spec
