@@ -181,6 +181,7 @@ export function renderConsentPage(options: {
 </p>
 ${destinationNote}
 <p class="muted">It will be able to use the Digital Samba API on behalf of your team: rooms, sessions, recordings, transcripts and other data, including deleting them.</p>
+<p class="muted">The connection acts for one team: the team open in your Digital Samba dashboard when you sign in, if you own it or are an admin of it, otherwise the team you own. To connect a different team, open it in the dashboard first.</p>
 <p class="warn">Only approve if you started connecting this app yourself, just now. If you opened a link someone sent you, cancel.</p>
 <form method="post" action="${escapeHtml(options.formAction)}">
   <input type="hidden" name="consent_id" value="${escapeHtml(options.consentId)}">
@@ -193,11 +194,19 @@ ${destinationNote}
   );
 }
 
-export function renderErrorPage(title: string, message: string): string {
+export function renderErrorPage(
+  title: string,
+  message: string,
+  detail?: string,
+): string {
+  const detailHtml = detail
+    ? `<p class="muted">Digital Samba said: ${escapeHtml(detail)}</p>`
+    : "";
   return page(
     title,
     `<h1>${escapeHtml(title)}</h1>
 <p>${escapeHtml(message)}</p>
+${detailHtml}
 <p class="muted">Start connecting again from your app.</p>`,
   );
 }

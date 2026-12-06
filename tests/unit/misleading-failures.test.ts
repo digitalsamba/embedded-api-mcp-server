@@ -61,7 +61,9 @@ describe("upstream 401 over OAuth", () => {
       "tok",
       "https://api.test.invalid/oauth-api/v1",
     );
-    await expect(client.listRooms()).rejects.toThrow(/team owner/);
+    await expect(client.listRooms()).rejects.toThrow(
+      /owner or an admin of it.*disconnect and reconnect/s,
+    );
   });
 
   it("keeps the plain message for developer keys", async () => {

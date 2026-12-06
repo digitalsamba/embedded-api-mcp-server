@@ -528,8 +528,10 @@ export class DigitalSambaApiClient {
             viaOAuth && response.status === 401
               ? `Authentication error: Digital Samba rejected this connection's access (${upstream}). ` +
                 "Sign-in worked, but the signed-in Digital Samba user cannot use the API through the connector. " +
-                "This usually means the user is not the team owner: connector access currently works for the team owner's login only. " +
-                "It also happens if access was revoked; disconnecting and reconnecting fixes that case."
+                "A connection acts for one team, and the user must still be that team's owner or an admin of it: " +
+                "this happens when the user was removed from the team, their role was lowered below admin, " +
+                "the team was suspended, or access was revoked. " +
+                "To fix it, open a team the user owns or is an admin of in the Digital Samba dashboard, then disconnect and reconnect."
               : `Authentication error: ${upstream}`,
           );
         } else if (response.status === 404) {
