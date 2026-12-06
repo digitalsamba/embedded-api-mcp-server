@@ -4,7 +4,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with th
 
 ## Project Overview
 
-Digital Samba Embedded API MCP Server - a Model Context Protocol server for Digital Samba's Embedded API, providing 167 tools and 39 resources for complete control over video conferencing features.
+Digital Samba Embedded API MCP Server - a Model Context Protocol server for Digital Samba's Embedded API, providing 169 tools and 39 resources for complete control over video conferencing features.
 
 **This is primarily a hosted remote MCP server** (production: https://mcp.digitalsamba.com, dev: https://mcp-dev.digitalsamba.com) that Digital Samba customers connect to from Claude Desktop or other MCP clients via OAuth. The npm package (`@digitalsamba/embedded-api-mcp-server`) is the legacy stdio distribution and is slated for deprecation.
 
@@ -78,7 +78,7 @@ src/
 │   └── http.ts           # Streamable HTTP transport + OAuth endpoints
 ├── types/                # TypeScript type definitions
 ├── resources/            # Read-only MCP resources (39)
-└── tools/                # MCP tools (167)
+└── tools/                # MCP tools (169)
     ├── room-management/       # 13 tools
     ├── session-management/    # 11 tools
     ├── recording-tools-adapter.ts  # 13 tools (the live implementation)
@@ -91,7 +91,8 @@ src/
     ├── role-management/       # 6 tools
     ├── webhook-management/    # 6 tools
     ├── account-management/    # 5 tools (alert recipients, system check results)
-    └── export-tools/          # 9 tools
+    ├── export-tools/          # 9 tools
+    └── diagnostics-tools/     # 2 tools (participant/session call diagnostics)
 ```
 
 Implementation notes:
@@ -101,7 +102,7 @@ Implementation notes:
 
 ## MCP Implementation
 
-- 167 tools (actions) and 39 resources (read-only, `digitalsamba://` URIs)
+- 169 tools (actions) and 39 resources (read-only, `digitalsamba://` URIs)
 - Because many MCP clients don't expose resources, most resources have "reader tool" equivalents (`list-rooms`, `get-recordings`, etc.) — keep both in sync when adding functionality
 - All tools carry annotations (`readOnlyHint`, `destructiveHint`) via `src/tool-annotations.ts`
 

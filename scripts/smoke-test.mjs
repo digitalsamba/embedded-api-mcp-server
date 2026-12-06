@@ -30,7 +30,7 @@ import { Client } from "@modelcontextprotocol/sdk/client/index.js";
 import { StdioClientTransport } from "@modelcontextprotocol/sdk/client/stdio.js";
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), "..");
-const EXPECTED_TOOL_COUNT = 167;
+const EXPECTED_TOOL_COUNT = 169;
 
 // .env.local first (local dev secrets), then .env. Neither overrides a value
 // already exported in the environment.
