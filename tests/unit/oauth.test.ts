@@ -977,6 +977,60 @@ describe("oauth", () => {
       ).rejects.toThrow("Token exchange failed: 400");
     });
 
+    it("reports access_denied with Passport's hint as the reason", async () => {
+      const config = testConfig();
+      await oauth.buildAuthorizationUrl(config, "state-1");
+      fetchMock.mockResolvedValue(
+        jsonResponse(
+          {
+            error: "access_denied",
+            error_description:
+              "The resource owner or authorization server denied the request.",
+            hint: "The account owns no team and is not an admin of the team open in the dashboard.",
+            message:
+              "The resource owner or authorization server denied the request.",
+          },
+          401,
+        ),
+      );
+
+      const err = await oauth
+        .exchangeCodeForTokens(config, "ds-code", "state-1")
+        .catch((e) => e);
+      expect(err).toBeInstanceOf(oauth.TokenExchangeError);
+      expect(err.message).toBe("Token exchange failed: 401");
+      expect(err.status).toBe(401);
+      expect(err.oauthError).toBe("access_denied");
+      expect(err.reason).toMatch(/owns no team/);
+    });
+
+    it("falls back to error_description, and copes with a non-JSON body", async () => {
+      const config = testConfig();
+      await oauth.buildAuthorizationUrl(config, "state-1");
+      fetchMock.mockResolvedValue(
+        jsonResponse(
+          { error: "invalid_grant", error_description: "Code expired" },
+          400,
+        ),
+      );
+      const err = await oauth
+        .exchangeCodeForTokens(config, "ds-code", "state-1")
+        .catch((e) => e);
+      expect(err.oauthError).toBe("invalid_grant");
+      expect(err.reason).toBe("Code expired");
+
+      await oauth.buildAuthorizationUrl(config, "state-2");
+      fetchMock.mockResolvedValue(
+        new Response("<html>Bad Gateway</html>", { status: 502 }),
+      );
+      const html = await oauth
+        .exchangeCodeForTokens(config, "ds-code", "state-2")
+        .catch((e) => e);
+      expect(html).toBeInstanceOf(oauth.TokenExchangeError);
+      expect(html.status).toBe(502);
+      expect(html.oauthError).toBeUndefined();
+    });
+
     it("propagates network failures", async () => {
       const config = testConfig();
       await oauth.buildAuthorizationUrl(config, "state-1");

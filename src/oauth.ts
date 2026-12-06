@@ -674,10 +674,40 @@ export async function exchangeCodeForTokens(
   if (!response.ok) {
     const error = await response.text();
     logger.error(`Token exchange failed: ${response.status} - ${error}`);
-    throw new Error(`Token exchange failed: ${response.status}`);
+    let oauthError: string | undefined;
+    let reason: string | undefined;
+    try {
+      const body = JSON.parse(error);
+      if (typeof body?.error === "string") oauthError = body.error;
+      // league/oauth2-server puts the specific reason in `hint`; its
+      // error_description is the generic text for the error code.
+      const text = body?.hint ?? body?.error_description;
+      if (typeof text === "string") reason = text.slice(0, 500);
+    } catch {
+      // not JSON: status alone
+    }
+    throw new TokenExchangeError(response.status, oauthError, reason);
   }
 
   return response.json() as Promise<TokenResponse>;
+}
+
+/**
+ * Digital Samba refused the authorization-code exchange. `oauthError` is the
+ * OAuth error code when the response carried one; `access_denied` means the
+ * signed-in account may not use OAuth for any team (it owns none and is not an
+ * admin of the team open in its dashboard, or the account is deleted or its
+ * team suspended).
+ */
+export class TokenExchangeError extends Error {
+  constructor(
+    public readonly status: number,
+    public readonly oauthError?: string,
+    public readonly reason?: string,
+  ) {
+    super(`Token exchange failed: ${status}`);
+    this.name = "TokenExchangeError";
+  }
 }
 
 /**

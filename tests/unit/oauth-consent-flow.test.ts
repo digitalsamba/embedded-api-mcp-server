@@ -61,6 +61,8 @@ describe("OAuth consent flow", () => {
   let base: string;
   let oauth: typeof import("../../src/oauth.js");
   let dsTokenCalls: number;
+  /** What the stubbed token endpoint answers; null = a normal token. */
+  let dsTokenReply: { status: number; body: unknown } | null = null;
   const realFetch = global.fetch;
 
   beforeAll(async () => {
@@ -84,6 +86,12 @@ describe("OAuth consent flow", () => {
       const url = typeof input === "string" ? input : input.url;
       if (url === DS_TOKEN_URL) {
         dsTokenCalls++;
+        if (dsTokenReply) {
+          return new Response(JSON.stringify(dsTokenReply.body), {
+            status: dsTokenReply.status,
+            headers: { "content-type": "application/json" },
+          });
+        }
         return new Response(
           JSON.stringify({
             access_token: "ds-access-token",
@@ -104,6 +112,7 @@ describe("OAuth consent flow", () => {
 
   beforeEach(() => {
     dsTokenCalls = 0;
+    dsTokenReply = null;
   });
 
   // --- helpers --------------------------------------------------------------
@@ -207,6 +216,9 @@ describe("OAuth consent flow", () => {
     expect(res.headers.get("content-type")).toMatch(/text\/html/);
     expect(html).toContain("<strong>Claude</strong> wants access");
     expect(html).toContain('<span class="dest">claude.ai</span>');
+    expect(html).toContain(
+      "The connection acts for one team: the team open in your Digital Samba dashboard",
+    );
     expect(consentId).toMatch(/^[0-9a-f]{64}$/);
     expect(cookies.mcp_oauth_consent).toMatch(/^[0-9a-f]{64}$/);
   });
@@ -455,6 +467,60 @@ describe("OAuth consent flow", () => {
     );
     expect(res.status).toBe(400);
     expect(dsTokenCalls).toBe(0);
+  });
+
+  it("explains an access_denied token exchange on a page instead of a generic client error", async () => {
+    dsTokenReply = {
+      status: 401,
+      body: {
+        error: "access_denied",
+        error_description:
+          "The resource owner or authorization server denied the request.",
+        hint: "The account owns no team & is not an admin <of the team>.",
+      },
+    };
+    const client = await registerClient();
+    const { upstream, flowCookies } = await approveInBrowser(
+      client.client_id,
+      pkce().challenge,
+    );
+
+    const res = await callback(
+      upstream.searchParams.get("state")!,
+      cookieHeader(flowCookies),
+    );
+    const html = await res.text();
+
+    expect(res.status).toBe(403);
+    expect(res.headers.get("location")).toBeNull();
+    expect(res.headers.get("cache-control")).toBe("no-store");
+    expect(html).toContain("This Digital Samba account can&#39;t connect");
+    expect(html).toMatch(/own that team or be an admin of it/);
+    // Digital Samba's reason is shown, escaped.
+    expect(html).toContain(
+      "Digital Samba said: The account owns no team &amp; is not an admin &lt;of the team&gt;.",
+    );
+    expect(dsTokenCalls).toBe(1);
+  });
+
+  it("still sends other token-exchange failures back to the client as server_error", async () => {
+    dsTokenReply = { status: 400, body: { error: "invalid_grant" } };
+    const client = await registerClient();
+    const { upstream, flowCookies } = await approveInBrowser(
+      client.client_id,
+      pkce().challenge,
+    );
+
+    const res = await callback(
+      upstream.searchParams.get("state")!,
+      cookieHeader(flowCookies),
+    );
+
+    expect(res.status).toBe(302);
+    const location = new URL(res.headers.get("location")!);
+    expect(`${location.origin}${location.pathname}`).toBe(CLIENT_REDIRECT);
+    expect(location.searchParams.get("error")).toBe("server_error");
+    expect(location.searchParams.get("state")).toBe("client-state");
   });
 
   it("an unknown state is an error page, never a session (the old legacy branch)", async () => {

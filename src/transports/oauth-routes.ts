@@ -34,6 +34,7 @@ import {
   getPendingClientAuth,
   createAuthorizationCode,
   exchangeCodeForTokens,
+  TokenExchangeError,
   createBrowserBinding,
   bindingMatches,
   storeConsentRequest,
@@ -50,14 +51,29 @@ import {
   renderErrorPage,
 } from "../oauth-consent.js";
 
+/**
+ * Shown when Digital Samba refuses the token exchange with access_denied. A
+ * connection acts for one team: the team open in the user's dashboard if they
+ * own it or are an admin of it, otherwise the team they own.
+ */
+export const ACCESS_DENIED_MESSAGE =
+  "You signed in, but this account can't connect: a connection acts for one Digital Samba team, " +
+  "and the account must own that team or be an admin of it. " +
+  "Open a team you own or are an admin of in the Digital Samba dashboard, then connect again from your app. " +
+  "If you are a member without the admin role, ask the team owner to make you an admin.";
+
 function sendErrorPage(
   res: Response,
   status: number,
   title: string,
   message: string,
+  detail?: string,
 ): void {
   setPageHeaders(res);
-  res.status(status).type("html").send(renderErrorPage(title, message));
+  res
+    .status(status)
+    .type("html")
+    .send(renderErrorPage(title, message, detail));
 }
 
 export function registerAuthorizeRoutes(
@@ -348,6 +364,26 @@ export function registerAuthorizeRoutes(
       res.redirect(redirectUrl.toString());
     } catch (err: any) {
       logger.error(`OAuth callback error: ${err.message}`);
+
+      // The sign-in worked but this account may not use OAuth for any team.
+      // Sending the client a generic server_error would leave the user with
+      // "authorization failed" and no idea why, so explain it here.
+      if (
+        err instanceof TokenExchangeError &&
+        err.oauthError === "access_denied"
+      ) {
+        logger.warn(
+          `OAuth: Digital Samba refused the token for client ${pendingClient.clientId.substring(0, 8)}...: ${err.reason ?? "access_denied"}`,
+        );
+        sendErrorPage(
+          res,
+          403,
+          "This Digital Samba account can't connect",
+          ACCESS_DENIED_MESSAGE,
+          err.reason,
+        );
+        return;
+      }
 
       const redirectUrl = new URL(pendingClient.redirectUri);
       redirectUrl.searchParams.set("error", "server_error");
