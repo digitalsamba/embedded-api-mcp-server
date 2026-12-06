@@ -1057,6 +1057,21 @@
       "tools": [
         "get-recording-captions"
       ]
+    },
+    "GET /api/v1/bans": {
+      "operationId": "getTeamBans",
+      "pending": "Tool + reader resource listing team bans still in effect",
+      "issue": 82
+    },
+    "GET /api/v1/rooms/{room}/bans": {
+      "operationId": "getRoomBans",
+      "pending": "Tool + reader resource listing a room's bans still in effect",
+      "issue": 82
+    },
+    "DELETE /api/v1/bans/{ban}": {
+      "operationId": "removeBan",
+      "pending": "Destructive tool lifting a ban, verified by reading the ban list back",
+      "issue": 82
     }
   }
 }
