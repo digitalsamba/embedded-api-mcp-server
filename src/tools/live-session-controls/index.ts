@@ -1016,7 +1016,7 @@ async function handlePhoneParticipantMute(
  * Explain why telephony is unavailable for a room, or undefined if it is
  * available (or if we cannot tell).
  *
- * Only used to turn the API's misleading success into an honest refusal — if
+ * Only used to turn the API's misleading success into an honest refusal: if
  * the room cannot be read, say nothing and let the call proceed rather than
  * blocking on a check that is itself unreliable.
  */
@@ -1067,7 +1067,7 @@ async function handleConnectPhone(
   logger.info("Connecting phone bridge", { room_id });
 
   // The connect endpoint returns 2xx even when the account has no telephony,
-  // and nothing connects — verified on an account with can_enable_telephony
+  // and nothing connects (verified on an account with can_enable_telephony
   // false. Since the API will not say no, check first and say it here.
   const unavailable = await telephonyUnavailableReason(room_id, apiClient);
   if (unavailable) {

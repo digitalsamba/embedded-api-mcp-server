@@ -12,7 +12,7 @@ Digital Samba Embedded API MCP Server - a Model Context Protocol server for Digi
 
 - Official OpenAPI Specification: https://developer.digitalsamba.com/rest-api/openapi.yaml
 - `openapi-stored.yaml` (repo root) is the committed snapshot of the spec this server was last reviewed against
-- `api-coverage.json` (repo root) gives every operation in that snapshot one disposition, keyed by `METHOD /path`: `tools`/`resources` (whose handler really calls it), `excluded` (with a reason) or `pending` (with what is needed and an issue number). `tests/unit/api-coverage.test.ts` fails the build if the spec and the manifest disagree, if a named tool is not registered, or if a registered tool is unaccounted for — so **updating the stored spec means triaging every new operation in the same PR**
+- `api-coverage.json` (repo root) gives every operation in that snapshot one disposition, keyed by `METHOD /path`: `tools`/`resources` (whose handler really calls it), `excluded` (with a reason) or `pending` (with what is needed and an issue number). `tests/unit/api-coverage.test.ts` fails the build if the spec and the manifest disagree, if a named tool is not registered, or if a registered tool is unaccounted for. So **updating the stored spec means triaging every new operation in the same PR**
 - The spec can be wrong and the API source wins: check a new or changed operation against the Laravel form request before trusting it. A renamed operationId on an unchanged path usually means the contract changed
 - Local drift report: `scripts/api-drift-report.sh openapi-stored.yaml <live.yaml>`
 
@@ -56,7 +56,7 @@ Digital Samba Embedded API MCP Server - a Model Context Protocol server for Digi
 - `DIGITAL_SAMBA_DEVELOPER_KEY`, `DIGITAL_SAMBA_API_URL`, `OAUTH_API_URL`
 - `OAUTH_CLIENT_ID`, `OAUTH_CLIENT_SECRET`, `OAUTH_AUTHORIZE_URL`, `OAUTH_TOKEN_URL`, `OAUTH_REDIRECT_URI`, `OAUTH_ISSUER`
 - `REDIS_URL`
-- `SESSION_IDLE_TIMEOUT_MS` (default 30min; 0 disables), `SESSION_SWEEP_INTERVAL_MS` (default 5min) — idle HTTP session eviction
+- `SESSION_IDLE_TIMEOUT_MS` (default 30min; 0 disables), `SESSION_SWEEP_INTERVAL_MS` (default 5min): idle HTTP session eviction
 
 ## Architecture
 
@@ -97,14 +97,14 @@ src/
 ```
 
 Implementation notes:
-- `src/server.ts` uses the low-level SDK `Server` API with `setRequestHandler`; tools are plain JSON Schema definitions (no zod in tool schemas). Tool dispatch in the CallTool handler matches on tool-name substrings — ordering matters (see the export-tools check placed before recording checks).
-- Recordings use `src/tools/recording-tools-adapter.ts` and `src/resources/recordings-adapter.ts` — these adapters ARE the live implementation.
+- `src/server.ts` uses the low-level SDK `Server` API with `setRequestHandler`; tools are plain JSON Schema definitions (no zod in tool schemas). Tool dispatch in the CallTool handler matches on tool-name substrings, so ordering matters (see the export-tools check placed before recording checks).
+- Recordings use `src/tools/recording-tools-adapter.ts` and `src/resources/recordings-adapter.ts`; these adapters ARE the live implementation.
 - Each HTTP session gets its own `Server` instance via `createServer()`; the per-key API client cache lives at module level in `server.ts`.
 
 ## MCP Implementation
 
 - 172 tools (actions) and 41 resources (read-only, `digitalsamba://` URIs)
-- Because many MCP clients don't expose resources, most resources have "reader tool" equivalents (`list-rooms`, `get-recordings`, etc.) — keep both in sync when adding functionality
+- Because many MCP clients don't expose resources, most resources have "reader tool" equivalents (`list-rooms`, `get-recordings`, etc.). Keep both in sync when adding functionality
 - All tools carry annotations (`readOnlyHint`, `destructiveHint`) via `src/tool-annotations.ts`
 
 ## Technical Stack
@@ -145,4 +145,4 @@ itself when the digest changes. The final workflow step waits for the host's
 ## Important Account Settings
 
 ### Single Session per External ID
-Digital Samba accounts can have "single session per external ID" enabled in the dashboard. When active, each `externalId` can only have one active session; joining with an in-use `externalId` disconnects the previous session. It can only be *changed* in the dashboard, but it **is** readable via the API — `get-default-room-settings` returns it as `single_session_by_external_id_enabled` (verified on dev 2026-08-13). Use unique `externalId` values when generating tokens, especially for moderators.
+Digital Samba accounts can have "single session per external ID" enabled in the dashboard. When active, each `externalId` can only have one active session; joining with an in-use `externalId` disconnects the previous session. It can only be *changed* in the dashboard, but it **is** readable via the API: `get-default-room-settings` returns it as `single_session_by_external_id_enabled` (verified on dev 2026-08-13). Use unique `externalId` values when generating tokens, especially for moderators.

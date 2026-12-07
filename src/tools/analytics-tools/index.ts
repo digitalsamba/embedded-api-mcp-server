@@ -327,7 +327,7 @@ export function registerAnalyticsTools(): Tool[] {
 /**
  * Translate the `period` shorthand into the date range the API actually accepts.
  *
- * The statistics endpoints take `date_start` and `date_end` only — there is no
+ * The statistics endpoints take `date_start` and `date_end` only; there is no
  * `period` parameter on any of them, so sending one had no effect and callers
  * asking for "last week" silently received all-time figures. Deriving an
  * explicit range here makes the parameter mean what the tools advertise.
@@ -425,7 +425,7 @@ export async function executeAnalyticsTool(
     const analytics = new AnalyticsResource(apiClient);
 
     // An explicit range always wins; `period` only fills in when neither bound
-    // was given. `period` itself is never forwarded — the API has no such
+    // was given. `period` itself is never forwarded: the API has no such
     // parameter and ignores it.
     const derivedRange =
       args.dateStart || args.dateEnd

@@ -3,7 +3,7 @@
  *
  * update-role and update-webhook took their params with a rest spread and
  * handed them to the API unchanged. The API expects snake_case, so the
- * camelCase-only fields — displayName, authorizationHeader — were unknown
+ * camelCase-only fields (displayName, authorizationHeader) were unknown
  * fields: ignored, still 200, and the tool then reported them as updated.
  * Their create-* counterparts had always mapped these fields, which is why the
  * bug only ever showed on update.

@@ -66,7 +66,7 @@ export interface VerifiedWriteOptions<T> {
 /**
  * Pull whatever identifying evidence the response body carries.
  *
- * Returns undefined when the body is empty or has nothing useful — which is the
+ * Returns undefined when the body is empty or has nothing useful, which is the
  * common case for these endpoints and precisely why `verify` exists.
  */
 export function extractEvidence(result: unknown): string | undefined {
@@ -106,7 +106,7 @@ export function countOf(value: unknown): number | undefined {
  * Describe the outcome of an unverified write.
  *
  * Reports the response body's evidence when it carries any, and otherwise says
- * plainly that the request was accepted and nothing more — never "Successfully
+ * plainly that the request was accepted and nothing more, never "Successfully
  * X", which a no-op endpoint would earn just as easily as a real write.
  *
  * Exported for handlers that keep their own error handling and only need the
@@ -163,7 +163,7 @@ export async function verifiedWrite<T>(
   }
 
   if (!verify) {
-    // Nothing to read back. Say what happened — the request was accepted — and
+    // Nothing to read back. Say what happened (the request was accepted) and
     // do not imply the effect was confirmed.
     return {
       content: [
@@ -212,7 +212,7 @@ export async function verifiedWrite<T>(
     content: [
       {
         type: "text",
-        text: `${verb} ${describe} — confirmed by read-back (${outcome.evidence}).`,
+        text: `${verb} ${describe}: confirmed by read-back (${outcome.evidence}).`,
       },
     ],
   };

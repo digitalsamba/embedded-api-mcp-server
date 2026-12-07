@@ -363,7 +363,7 @@ async function handleUpdateRole(
     // The API takes display_name; sending the tool's camelCase displayName
     // through unmapped made it silently ignore the rename while still
     // returning 200, so the tool reported a change that never happened.
-    // create-role has always mapped it — update-role did not.
+    // create-role has always mapped it; update-role did not.
     const { displayName, ...rest } = updates;
     const normalizedUpdates: Record<string, unknown> = {
       ...rest,
@@ -391,7 +391,7 @@ async function handleUpdateRole(
       applied.push(
         role.display_name === displayName
           ? "displayName"
-          : `displayName (NOT applied — still "${role.display_name}")`,
+          : `displayName (NOT applied, still "${role.display_name}")`,
       );
     }
     if (rest.description !== undefined) applied.push("description");

@@ -3,7 +3,7 @@
  * Live smoke test against a real Digital Samba account.
  *
  * Drives the built MCP server over stdio as a real client would, so this covers
- * the whole stack — tool schemas, the CallTool dispatch (which matches on name
+ * the whole stack: tool schemas, the CallTool dispatch (which matches on name
  * substrings, where ordering matters), the handlers, and the API.
  *
  * THE RULE THIS SCRIPT EXISTS TO ENFORCE: a tool's success message is not
@@ -15,7 +15,7 @@
  *   DIGITAL_SAMBA_API_URL=https://<dev-host>/api/v1 node scripts/smoke-test.mjs
  *
  * Requires a built server (npm run build) and DIGITAL_SAMBA_DEVELOPER_KEY,
- * which is read from the environment or .env.local — never passed on the
+ * which is read from the environment or .env.local, never passed on the
  * command line, where it would be visible in the process list.
  *
  * Exit code 0 = all checks passed (known API defects excepted), 1 = failure.
@@ -103,7 +103,7 @@ function record(status, name, detail) {
     FIXED: " FIXED",
     SKIP: " skip ",
   }[status];
-  console.log(`${mark} ${name}${detail ? ` — ${detail}` : ""}`);
+  console.log(`${mark} ${name}${detail ? `: ${detail}` : ""}`);
 }
 
 /**
@@ -120,13 +120,13 @@ async function check(name, fn) {
 
 /**
  * A check that is currently expected to fail because of a defect outside this
- * codebase. Keeps the gate green while staying visible — and shouts if the
+ * codebase. Keeps the gate green while staying visible, and shouts if the
  * defect is ever fixed, so the exception can be removed.
  */
 async function knownIssue(name, note, fn) {
   try {
     const evidence = await fn();
-    record("FIXED", name, `${note} — but it PASSED now (${evidence})`);
+    record("FIXED", name, `${note}, but it PASSED now (${evidence})`);
   } catch (error) {
     record("KNOWN", name, `${note} [${error.message}]`);
   }
@@ -145,7 +145,7 @@ async function connect() {
   transport = new StdioClientTransport({
     command: process.execPath,
     args: [resolve(ROOT, "dist/src/index.js")],
-    // The key goes in the environment, never argv — argv is world-readable
+    // The key goes in the environment, never argv: argv is world-readable
     // via the process list.
     env: {
       ...process.env,
@@ -169,7 +169,7 @@ const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 
 /**
  * How long to wait before retrying, or null if this is not a rate-limit error.
- * The API says "Too Many Attempts. You may try again in N seconds" — honour
+ * The API says "Too Many Attempts. You may try again in N seconds"; honour
  * that rather than guessing a backoff.
  */
 function rateLimitDelay(message) {
@@ -193,7 +193,7 @@ async function callOnce(tool, args) {
  *
  * Retries on rate limiting: this script makes a burst of writes, which is
  * exactly the shape the API throttles, and a 429 midway would otherwise be
- * indistinguishable from a real failure — and would strand created resources.
+ * indistinguishable from a real failure, and would strand created resources.
  */
 async function call(tool, args = {}, { retries = 4 } = {}) {
   for (let attempt = 0; ; attempt++) {
@@ -1254,7 +1254,7 @@ async function run() {
 }
 
 // ---------------------------------------------------------------------------
-// Cleanup — must run even when checks fail
+// Cleanup: must run even when checks fail
 // ---------------------------------------------------------------------------
 
 async function cleanup() {
@@ -1335,7 +1335,7 @@ function summarise() {
   console.log("═".repeat(64));
 
   if (fixed.length) {
-    console.log(`\n  A known defect now passes — remove its exception:`);
+    console.log(`\n  A known defect now passes; remove its exception:`);
     for (const r of fixed) console.log(`    - ${r.name}`);
   }
 

@@ -294,7 +294,7 @@ export async function executeRecordingTool(
 
     case "update-recording":
       // The API has no recording-update endpoint. This has always returned a
-      // plain message, which a client reads as a successful call — so a rename
+      // plain message, which a client reads as a successful call, so a rename
       // looked like it worked. Mark it as the failure it is.
       return {
         content: [
