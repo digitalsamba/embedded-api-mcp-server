@@ -5,7 +5,7 @@
  * sweep turned up two tools that could never have worked, and said otherwise:
  *
  * - `publish-poll-results` posts to /sessions/{s}/polls/{p}/publish-results,
- *   which is not routed at all — no `publish` action exists in the backend. The
+ *   which is not routed at all: no `publish` action exists in the backend. The
  *   "Session ID is required" refusal callers saw was this server's own guard, so
  *   the request was never actually sent and the 404 never surfaced.
  * - `copy-library-content` had no copy endpoint to call, so for a file it built
@@ -38,7 +38,7 @@ describe("publish-poll-results", () => {
     expect(result.isError).toBe(true);
     expect(textOf(result)).toContain("not supported");
     expect(textOf(result)).toContain("p1");
-    // Never call the dead path — a 404 would be reported as a transport error
+    // Never call the dead path: a 404 would be reported as a transport error
     // rather than as the missing feature it is.
     expect(apiClient.publishPollResults).not.toHaveBeenCalled();
   });

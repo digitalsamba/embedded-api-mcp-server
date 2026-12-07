@@ -1267,7 +1267,7 @@ export async function executeRoomTool(
         // The endpoint answers 202 with an empty body: the deletion is
         // asynchronous and the API reports no count. Claiming rooms were
         // deleted would be a guess, and an unmatched tag is indistinguishable
-        // from a matched one — which matters a great deal for a bulk delete.
+        // from a matched one, which matters a great deal for a bulk delete.
         const label = Array.isArray(tags) ? tags.join(", ") : tags;
         return {
           content: [

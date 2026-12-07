@@ -143,7 +143,7 @@ export type {
  * Several Digital Samba write endpoints are undocumented in the OpenAPI spec or
  * document an empty success body, and the client normalises 204s and empty
  * bodies to `{}`. Callers must therefore treat an empty object as "the API
- * accepted the request but told us nothing" — never as proof the write landed.
+ * accepted the request but told us nothing", never as proof the write landed.
  * Use a read-back to confirm writes that matter.
  */
 export type WriteResult = Record<string, unknown>;
@@ -3516,7 +3516,7 @@ export class DigitalSambaApiClient {
   /**
    * Publish poll results
    *
-   * @deprecated The API does not route this path — no `publish` action exists in
+   * @deprecated The API does not route this path: no `publish` action exists in
    * the backend. Kept only so the dead path stays visible; publish-poll-results
    * refuses without calling it.
    */

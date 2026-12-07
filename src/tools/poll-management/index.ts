@@ -237,7 +237,7 @@ export function registerPollTools(): ToolDefinition[] {
     {
       name: "publish-poll-results",
       description:
-        "[Poll Management] NOT SUPPORTED — the Digital Samba API has no publish-results endpoint, so this tool always reports failure and changes nothing. Retained so that callers get an explicit error rather than a silent no-op. To read poll results, use export-poll-results.",
+        "[Poll Management] NOT SUPPORTED: the Digital Samba API has no publish-results endpoint, so this tool always reports failure and changes nothing. Retained so that callers get an explicit error rather than a silent no-op. To read poll results, use export-poll-results.",
       annotations: getToolAnnotations(
         "publish-poll-results",
         "Publish Poll Results",
@@ -256,7 +256,7 @@ export function registerPollTools(): ToolDefinition[] {
           session_id: {
             type: "string",
             description:
-              "The ID of the session. Unused — there is no endpoint to send it to.",
+              "The ID of the session. Unused; there is no endpoint to send it to.",
           },
         },
         required: ["room_id", "poll_id", "session_id"],
@@ -916,7 +916,7 @@ async function handlePublishPollResults(params: {
 
   // There is no publish-results endpoint. The client posts to
   // /sessions/{session}/polls/{poll}/publish-results, which is not routed by the
-  // API at all — confirmed against the backend source, where neither routes/ nor
+  // API at all, confirmed against the backend source, where neither routes/ nor
   // any controller defines a `publish` action. The call can only ever 404, and
   // the previous "Session ID is required" refusal was this server's own guard,
   // never the API's, so the tool never reached the point of finding that out.

@@ -3,7 +3,7 @@
  *
  * Most MCP clients never send `DELETE /mcp`, and a transport's `onclose` only
  * fires on an explicit close, so a client that simply goes away would otherwise
- * leave its entry — and the Server instance behind it — in memory forever.
+ * leave its entry (and the Server instance behind it) in memory forever.
  * This registry adds last-seen tracking and an idle sweep on top of the map.
  *
  * Sessions holding an open SSE stream are never swept, however long they have
@@ -174,7 +174,7 @@ export class SessionRegistry<T extends ClosableTransport> {
       if (now - seen < this.idleTimeoutMs) continue;
 
       // Remove first: close() triggers onclose, and a throwing close() must not
-      // leave the entry behind — that would defeat the whole point of the sweep.
+      // leave the entry behind; that would defeat the whole point of the sweep.
       this.remove(id);
       try {
         await transport.close();

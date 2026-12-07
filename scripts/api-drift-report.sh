@@ -138,24 +138,24 @@ if [ -s "$WORK/added-keys.txt" ]; then
   echo "### New operations ($(wc -l < "$WORK/added-keys.txt" | tr -d ' '))"
   echo
   while IFS= read -r key; do
-    printf -- '- `%s` — `%s`\n' "$(id_for "$WORK/new-ops.tsv" "$key")" "$key"
+    printf -- '- `%s`: `%s`\n' "$(id_for "$WORK/new-ops.tsv" "$key")" "$key"
   done < "$WORK/added-keys.txt"
   echo
 fi
 
 if [ -s "$WORK/removed-keys.txt" ]; then
   ANY=1
-  echo "### Removed operations ($(wc -l < "$WORK/removed-keys.txt" | tr -d ' ')) — check the tools that call them"
+  echo "### Removed operations ($(wc -l < "$WORK/removed-keys.txt" | tr -d ' ')): check the tools that call them"
   echo
   while IFS= read -r key; do
-    printf -- '- `%s` — `%s`\n' "$(id_for "$WORK/old-ops.tsv" "$key")" "$key"
+    printf -- '- `%s`: `%s`\n' "$(id_for "$WORK/old-ops.tsv" "$key")" "$key"
   done < "$WORK/removed-keys.txt"
   echo
 fi
 
 if [ -s "$WORK/renamed.tsv" ]; then
   ANY=1
-  echo "### Renamed operations ($(wc -l < "$WORK/renamed.tsv" | tr -d ' ')) — same endpoint, new operationId; re-read its contract"
+  echo "### Renamed operations ($(wc -l < "$WORK/renamed.tsv" | tr -d ' ')): same endpoint, new operationId; re-read its contract"
   echo
   while IFS="$(printf '\t')" read -r key old new; do
     printf -- '- `%s`: `%s` → `%s`\n' "$key" "$old" "$new"
@@ -165,7 +165,7 @@ fi
 
 if [ -s "$WORK/changed-keys.txt" ]; then
   ANY=1
-  echo "### Changed operations ($(wc -l < "$WORK/changed-keys.txt" | tr -d ' ')) — parameters, body, responses or description differ"
+  echo "### Changed operations ($(wc -l < "$WORK/changed-keys.txt" | tr -d ' ')): parameters, body, responses or description differ"
   echo
   list < "$WORK/changed-keys.txt"
   echo

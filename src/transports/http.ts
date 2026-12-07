@@ -1191,7 +1191,7 @@ export async function startHttpServer(
         <span class="badge">MCP Server</span>
       </div>
       <h1>Manage your video platform<br>with <span>natural language</span></h1>
-      <p>Connect your Digital Samba account to AI assistants like Claude and ChatGPT. Create rooms, manage recordings, and control your video infrastructure—just by asking.</p>
+      <p>Connect your Digital Samba account to AI assistants like Claude and ChatGPT. Create rooms, manage recordings, and control your video infrastructure, just by asking.</p>
       <div class="status-pill">
         <span class="status-dot"></span>
         Server operational

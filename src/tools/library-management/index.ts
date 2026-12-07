@@ -505,7 +505,7 @@ export function registerLibraryTools(): ToolDefinition[] {
     {
       name: "copy-library-content",
       description:
-        '[Content Library] Copy content within/between libraries. Use when users say: "copy file", "duplicate folder", "copy to another library", "clone content". LIMITED: the API has no copy endpoint, so only webapps can be truly duplicated (by recreating them from their URL). Stored files are refused — their contents cannot be duplicated server-side. Folders are created empty, without their contents. Requires source/target library IDs, content type and ID. Can rename during copy.',
+        '[Content Library] Copy content within/between libraries. Use when users say: "copy file", "duplicate folder", "copy to another library", "clone content". LIMITED: the API has no copy endpoint, so only webapps can be truly duplicated (by recreating them from their URL). Stored files are refused: their contents cannot be duplicated server-side. Folders are created empty, without their contents. Requires source/target library IDs, content type and ID. Can rename during copy.',
       annotations: getToolAnnotations(
         "copy-library-content",
         "Copy Library Content",
@@ -2171,7 +2171,7 @@ async function handleCopyLibraryContent(
       );
 
       // A webapp is fully described by its URL, so it can genuinely be
-      // duplicated — recreate it rather than leaving a typeless placeholder.
+      // duplicated; recreate it rather than leaving a typeless placeholder.
       if (sourceFile.url) {
         const webappData: { url: string; name?: string; folder_id?: string } = {
           url: sourceFile.url,
@@ -2198,7 +2198,7 @@ async function handleCopyLibraryContent(
       }
 
       // Anything else is a stored file, and the API exposes no copy endpoint for
-      // one — the only public library writes are create + upload. This used to
+      // one: the only public library writes are create + upload. This used to
       // call createLibraryFile with the source's name and size, which produced
       // an empty placeholder stuck at status `uploading` and reported it as
       // "Successfully copied file". Nothing was ever copied, for any file type.

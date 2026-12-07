@@ -88,7 +88,7 @@ describe("verifiedWrite", () => {
       },
     });
 
-    // The write may well have landed — only the confirmation failed, so this
+    // The write may well have landed; only the confirmation failed, so this
     // must not be reported as an error.
     expect(result.isError).toBeUndefined();
     expect(textOf(result)).toContain("unverified");
