@@ -217,7 +217,7 @@ describe("OAuth consent flow", () => {
     expect(html).toContain("<strong>Claude</strong> wants access");
     expect(html).toContain('<span class="dest">claude.ai</span>');
     expect(html).toContain(
-      "The connection acts for one team: the team open in your Digital Samba dashboard",
+      "The connection acts for one team: the team you own. If you don't own one, it is the team open in your Digital Samba dashboard",
     );
     expect(consentId).toMatch(/^[0-9a-f]{64}$/);
     expect(cookies.mcp_oauth_consent).toMatch(/^[0-9a-f]{64}$/);
