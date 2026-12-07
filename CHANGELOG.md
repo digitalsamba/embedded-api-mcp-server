@@ -7,10 +7,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [1.7.0] - 2026-12-07
+
+Participant ban management, on top of the ban endpoints in the 2026-12-04
+API release.
+
 ### Added
 
-- **Participant bans** (#82), on top of the ban endpoints in the 2026-12-04
-  API release:
+- **Participant bans** (#82):
   - `list-bans`: participants currently banned from the team's rooms.
   - `list-room-bans`: bans still in effect that were made in a room's sessions
     (works for deleted rooms too).
@@ -19,7 +23,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   - Reader resources `digitalsamba://bans` and
     `digitalsamba://rooms/{roomId}/bans`.
 
-  Tool count: **172** (was 169). Resources: **41** (was 39).
+  Tool count: **172** (was 169). Resources: **41** (was 39). No tool or
+  resource was removed or renamed.
 
 ## [1.6.1] - 2026-12-07
 
