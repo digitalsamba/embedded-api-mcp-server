@@ -7,6 +7,20 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+
+- **Participant bans** (#82), on top of the ban endpoints in the 2026-12-04
+  API release:
+  - `list-bans`: participants currently banned from the team's rooms.
+  - `list-room-bans`: bans still in effect that were made in a room's sessions
+    (works for deleted rooms too).
+  - `remove-ban` (destructive): lifts a ban; confirmed by reading the team ban
+    list back.
+  - Reader resources `digitalsamba://bans` and
+    `digitalsamba://rooms/{roomId}/bans`.
+
+  Tool count: **172** (was 169). Resources: **41** (was 39).
+
 ## [1.6.1] - 2026-12-07
 
 Clearer OAuth sign-in for accounts that are not team owners, following the
