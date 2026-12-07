@@ -7,6 +7,30 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [1.6.1] - 2026-12-07
+
+Clearer OAuth sign-in for accounts that are not team owners, following the
+2026-12-04 API release that lets team admins connect (#63).
+
+Tool count: **169** and resources: **39** (both unchanged).
+
+### Changed
+
+- The consent page explains which team a connection acts for: the team the
+  account owns; if it owns none, the team open in the Digital Samba dashboard
+  at sign-in, as long as the account is an admin of it (#89, #90).
+- The message an agent sees when a connection's access is refused (401) now
+  says the connection acts for one team, lists the likely causes (removed from
+  the team, role lowered below admin, team suspended, access revoked) and how
+  to fix it (#89).
+
+### Fixed
+
+- An account that signs in but may not connect (a member without the admin
+  role, or an account with no team) now gets a page that says why and what to
+  do, including Digital Samba's own reason. Before, the sign-in failed with a
+  generic `server_error` sent back to the MCP client (#89).
+
 ## [1.6.0] - 2026-12-06
 
 Call diagnostics, on top of the diagnostics endpoints published in the
