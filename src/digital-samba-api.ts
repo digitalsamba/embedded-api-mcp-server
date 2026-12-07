@@ -157,6 +157,29 @@ export interface AlertRecipient {
   updated_at: string;
 }
 
+/**
+ * A participant ban still in effect. A ban covers the whole team: the
+ * participant (matched by browser, or by external ID when one was given)
+ * cannot join any of the team's rooms until it expires or is removed.
+ */
+export interface ParticipantBan {
+  id: string;
+  name: string | null;
+  external_id: string | null;
+  room_id: string | null;
+  session_id: string | null;
+  created_at: string | null;
+  /** null = permanent */
+  expires_at: string | null;
+}
+
+export interface BanListParams {
+  limit?: number;
+  offset?: number;
+  order?: "asc" | "desc";
+  after?: string;
+}
+
 export interface RecordingBookmark {
   id: string;
   bookmark: string;
@@ -248,6 +271,17 @@ export interface LibraryFileLinks {
   }[];
   url?: string;
   whiteboard_url?: string;
+}
+
+function banQuery(params: BanListParams): string {
+  const query = new URLSearchParams();
+  for (const [key, value] of Object.entries(params)) {
+    if (value !== undefined && value !== null && value !== "") {
+      query.append(key, String(value));
+    }
+  }
+  const q = query.toString();
+  return q ? `?${q}` : "";
 }
 
 export class DigitalSambaApiClient {
@@ -3122,6 +3156,36 @@ export class DigitalSambaApiClient {
     return this.request<Record<string, any>>(
       `/system-checks/${encodeURIComponent(supportId)}`,
     );
+  }
+
+  // Participant bans
+
+  /** Team bans still in effect (GET /bans). Expired bans are not returned. */
+  async listTeamBans(
+    params: BanListParams = {},
+  ): Promise<{ total_count: number; data: ParticipantBan[] }> {
+    return this.request(`/bans${banQuery(params)}`);
+  }
+
+  /**
+   * Bans still in effect that were made in the room's sessions
+   * (GET /rooms/{room}/bans). Works for deleted rooms too.
+   */
+  async listRoomBans(
+    roomId: string,
+    params: BanListParams = {},
+  ): Promise<{ total_count: number; data: ParticipantBan[] }> {
+    return this.request(
+      `/rooms/${encodeURIComponent(roomId)}/bans${banQuery(params)}`,
+    );
+  }
+
+  /** Lift a ban (DELETE /bans/{ban}); 404 if it is not this team's. */
+  async removeBan(banId: string): Promise<void> {
+    await this.request<void>(`/bans/${encodeURIComponent(banId)}`, {
+      method: "DELETE",
+    });
+    this.invalidateApiCache();
   }
 
   /**

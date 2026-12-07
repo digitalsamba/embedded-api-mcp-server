@@ -30,7 +30,7 @@ import { Client } from "@modelcontextprotocol/sdk/client/index.js";
 import { StdioClientTransport } from "@modelcontextprotocol/sdk/client/stdio.js";
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), "..");
-const EXPECTED_TOOL_COUNT = 169;
+const EXPECTED_TOOL_COUNT = 172;
 
 // .env.local first (local dev secrets), then .env. Neither overrides a value
 // already exported in the environment.
@@ -864,6 +864,34 @@ async function run() {
     },
   );
 
+  // -- participant bans (#82) ------------------------------------------------
+  // A ban can only be made by a moderator in a live session, so remove-ban is
+  // covered by its refusal here and by the manual checklist.
+  group("bans");
+
+  await check("list-bans answers", async () => {
+    const text = await call("list-bans", { limit: 5 });
+    must(
+      /ban\(s\) in effect for the team|No bans in effect/.test(text),
+      text.slice(0, 120),
+    );
+    return text.split("\n")[0].slice(0, 60);
+  });
+
+  await check("list-room-bans: a new room has none", async () => {
+    const text = await call("list-room-bans", { room_id: created.roomId });
+    must(/^No bans in effect/.test(text), text.slice(0, 120));
+    return "none";
+  });
+
+  await check("remove-ban names an unknown ban", async () => {
+    const msg = await callExpectingError("remove-ban", {
+      ban_id: "00000000-0000-4000-8000-000000000000",
+    });
+    must(/no ban .* on this team/.test(msg), msg);
+    return "unknown ID explained";
+  });
+
   // -- no-session write tools, previously untested (#44) --------------------
   group("room-level");
 
@@ -1045,6 +1073,8 @@ async function run() {
     [`digitalsamba://rooms/${created.roomId}/sessions`, { allowEmpty: true }],
     [`digitalsamba://rooms/${created.roomId}/recordings`, { allowEmpty: true }],
     `digitalsamba://rooms/${created.roomId}/live`,
+    `digitalsamba://rooms/${created.roomId}/bans`,
+    "digitalsamba://bans",
     "digitalsamba://sessions",
     "digitalsamba://recordings",
     "digitalsamba://analytics/team",

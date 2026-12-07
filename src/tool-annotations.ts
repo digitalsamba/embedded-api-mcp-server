@@ -124,6 +124,15 @@ export function getToolAnnotations(
     return annotations;
   }
 
+  // Lifting a ban cannot be undone through the API: a moderator would have
+  // to ban the participant again in a live session
+  if (toolName === "remove-ban") {
+    annotations.readOnlyHint = false;
+    annotations.destructiveHint = true;
+    annotations.idempotentHint = false;
+    return annotations;
+  }
+
   // End session (destructive - ends live session)
   if (toolName === "end-session") {
     annotations.readOnlyHint = false;

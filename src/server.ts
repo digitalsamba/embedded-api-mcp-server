@@ -108,6 +108,16 @@ import {
   executeExportTool,
 } from "./tools/export-tools/index.js";
 import {
+  BAN_TOOL_NAMES,
+  registerBanTools,
+  executeBanTool,
+} from "./tools/ban-management/index.js";
+import {
+  registerBanResources,
+  handleBanResource,
+  ROOM_BANS_URI,
+} from "./resources/bans/index.js";
+import {
   DIAGNOSTICS_TOOL_NAMES,
   registerDiagnosticsTools,
   executeDiagnosticsTool,
@@ -231,6 +241,7 @@ function listAllTools(): any[] {
     ...registerWebhookTools(),
     ...registerExportTools(),
     ...registerDiagnosticsTools(),
+    ...registerBanTools(),
   ];
 }
 
@@ -330,6 +341,7 @@ export function createServer(config: ServerConfig = {}): Server {
         ...(client ? registerAnalyticsResources(client) : []),
         ...registerExportResources(),
         ...registerContentResources(),
+        ...registerBanResources(),
       ],
     };
   });
@@ -351,7 +363,9 @@ export function createServer(config: ServerConfig = {}): Server {
     // Room-scoped collections are owned by the session and recording modules.
     // They must be matched before the generic rooms prefix, which would
     // otherwise answer them with the room object itself.
-    if (/^digitalsamba:\/\/rooms\/[^/]+\/sessions$/.test(uri)) {
+    if (uri === "digitalsamba://bans" || ROOM_BANS_URI.test(uri)) {
+      return handleBanResource(uri, client);
+    } else if (/^digitalsamba:\/\/rooms\/[^/]+\/sessions$/.test(uri)) {
       return handleSessionResource(uri, {}, request, { apiUrl });
     } else if (/^digitalsamba:\/\/rooms\/[^/]+\/recordings$/.test(uri)) {
       return handleRecordingResource(uri, client);
@@ -427,6 +441,11 @@ export function createServer(config: ServerConfig = {}): Server {
       // Call diagnostics tools
       if ((DIAGNOSTICS_TOOL_NAMES as readonly string[]).includes(name)) {
         return await executeDiagnosticsTool(name, args || {}, client);
+      }
+      // Participant ban tools; matched before the room tools, whose names
+      // they share a prefix with
+      else if ((BAN_TOOL_NAMES as readonly string[]).includes(name)) {
+        return await executeBanTool(name, args || {}, client);
       }
       // Room management tools
       else if (

@@ -147,7 +147,7 @@ Use the server URL `https://mcp.digitalsamba.com/mcp` with any MCP-compatible cl
 
 ## Available Tools
 
-The MCP server provides **169 tools** covering the complete Digital Samba API.
+The MCP server provides **172 tools** covering the complete Digital Samba API.
 
 ### Room Management (13 tools)
 | Tool | Description |
@@ -373,6 +373,15 @@ The MCP server provides **169 tools** covering the complete Digital Samba API.
 |------|-------------|
 | `get-participant-diagnostics` | Diagnose one participant's call: media quality from WebRTC stats, plus camera/microphone, permission, autoplay and connection problems from client logs |
 | `get-session-diagnostics` | Run the same checks across a session's participants (12 per call, paged with `offset`) |
+
+### Participant Bans (3 tools)
+| Tool | Description |
+|------|-------------|
+| `list-bans` | List the participants currently banned from the team's rooms |
+| `list-room-bans` | List the bans still in effect that were made in a room's sessions |
+| `remove-ban` | Lift a ban so the participant can join again (confirmed by reading the list back) |
+
+A ban covers every room of the team. Bans are made by a moderator during a live session and cannot be created through the API.
 
 ---
 
