@@ -53,8 +53,10 @@ import {
 
 /**
  * Shown when Digital Samba refuses the token exchange with access_denied. A
- * connection acts for one team: the team open in the user's dashboard if they
- * own it or are an admin of it, otherwise the team they own.
+ * connection acts for one team: the team the account owns; if it owns none,
+ * the team open in its dashboard while it is an admin of that team
+ * (Passport\Team::resolveForAuthorization in the API). So a refused account
+ * owns no team and is not an admin of the team its dashboard has open.
  */
 export const ACCESS_DENIED_MESSAGE =
   "You signed in, but this account can't connect: a connection acts for one Digital Samba team, " +
