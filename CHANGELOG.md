@@ -7,6 +7,18 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [1.7.1] - 2026-12-07
+
+Wording only; no behaviour change.
+
+### Changed
+
+- Em dashes replaced with plain punctuation in the landing page, README, tool
+  descriptions (`publish-poll-results`, `copy-library-content`) and tool result
+  messages (write read-back confirmations, `update-role`'s not-applied note).
+  The diagnostics log patterns keep theirs, as they must match the webapp's log
+  lines verbatim (#95).
+
 ## [1.7.0] - 2026-12-07
 
 Participant ban management, on top of the ban endpoints in the 2026-12-04
