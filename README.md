@@ -18,7 +18,7 @@
 
 The Digital Samba Embedded MCP Server lets you manage your video conferencing platform using natural language through AI assistants like Claude and ChatGPT. Create rooms, manage recordings, view analytics, and control live sessions, just by asking.
 
-**Server URL:** `https://mcp.digitalsamba.com`
+**Server URL:** `https://mcp.digitalsamba.com/mcp`
 
 ### What You Can Do
 
@@ -45,9 +45,10 @@ Add our MCP server to your AI assistant:
 
 | Assistant | Server URL |
 |-----------|------------|
-| Claude Desktop | `https://mcp.digitalsamba.com` |
-| ChatGPT | `https://mcp.digitalsamba.com` |
-| Other MCP Clients | `https://mcp.digitalsamba.com` |
+| Claude (claude.ai and Claude Desktop) | `https://mcp.digitalsamba.com/mcp` |
+| Claude Code | `https://mcp.digitalsamba.com/mcp` |
+| ChatGPT | `https://mcp.digitalsamba.com/mcp` |
+| Other MCP Clients | `https://mcp.digitalsamba.com/mcp` |
 
 ### 3. Authenticate
 
@@ -65,25 +66,35 @@ claude mcp add --transport http digitalsamba https://mcp.digitalsamba.com/mcp
 
 Then use the `/mcp` command in Claude Code to authenticate.
 
-### Claude Desktop
+### Claude (claude.ai and Claude Desktop)
 
-Add to your `claude_desktop_config.json`:
+Add the server as a custom connector. The connector belongs to your Claude account, so adding it once makes it available in both claude.ai and Claude Desktop. There is no config file to edit.
 
-```json
-{
-  "mcpServers": {
-    "digitalsamba": {
-      "url": "https://mcp.digitalsamba.com/mcp"
-    }
-  }
-}
-```
+1. Open **Customize > Connectors** ([claude.ai/customize/connectors](https://claude.ai/customize/connectors)).
+2. Click **+ Add**, then **Add custom connector**.
+3. Enter `https://mcp.digitalsamba.com/mcp` and click **Continue**.
+4. Leave the sign-in method as **OAuth** and click **Add**.
+5. Click **Connect** and log in to Digital Samba when prompted.
 
-**Config file location:**
-- macOS: `~/Library/Application Support/Claude/claude_desktop_config.json`
-- Windows: `%APPDATA%\Claude\claude_desktop_config.json`
+To use it in a chat, click **+** in the message box, choose **Connectors** and switch Digital Samba on.
 
-Restart Claude Desktop and authenticate when prompted.
+**Team and Enterprise plans:** an owner adds the connector once under **Organization settings > Connectors** (**Add**, then **Custom**, then **Web**). Each member then opens **Customize > Connectors** and clicks **Connect**.
+
+Custom connectors are available on all Claude plans. Free plans are limited to one custom connector.
+
+### ChatGPT
+
+Custom MCP servers are available on ChatGPT Business, Enterprise and Edu, on the web only. Your workspace must allow you to create plugins with MCP servers. On Business, only admins and owners can create them.
+
+1. Open **Plugins** ([chatgpt.com/plugins](https://chatgpt.com/plugins)).
+2. Click the plus button, then **Add custom MCP server**.
+3. Enter a name, for example `Digital Samba`.
+4. Under **Connection**, enter `https://mcp.digitalsamba.com/mcp`.
+5. Choose **OAuth** as the authentication.
+6. Tick **I understand and want to continue**, then click **Create as a plugin**.
+7. Log in to Digital Samba when prompted, then install the plugin.
+
+To use it in a chat, type `@` in the message box and select the plugin. ChatGPT asks you to confirm before it runs a tool that changes data.
 
 ### Other MCP Clients
 
