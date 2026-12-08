@@ -1283,6 +1283,7 @@ export async function startHttpServer(
               </div>
               <p class="setup-step">Choose <strong>OAuth</strong> as the authentication, tick <strong>I understand and want to continue</strong> and click <strong>Create as a plugin</strong>. Log in to Digital Samba, then install the plugin.</p>
               <p class="setup-step">To use it in a chat, type <strong>@</strong> in the message box and select the plugin.</p>
+              <p class="setup-step"><strong>Desktop app:</strong> open <strong>Settings &gt; Plugins</strong> and go to the MCP tab. Add an MCP server, select <strong>Streamable HTTP</strong>, enter a name and the URL above, and save. Then click <strong>Authenticate</strong> next to the server and log in to Digital Samba.</p>
               <p class="setup-note">
                 <strong>Availability:</strong><br>
                 Your workspace must allow creating plugins with MCP servers. On Business, only admins and owners can create them.

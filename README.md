@@ -97,6 +97,13 @@ Custom MCP servers are available on ChatGPT Business, Enterprise and Edu, on the
 
 To use it in a chat, type `@` in the message box and select the plugin. ChatGPT asks you to confirm before it runs a tool that changes data.
 
+**ChatGPT desktop app:** the steps are different, and the server is shared with Codex on the same computer.
+
+1. Open **Settings > Plugins** and go to the MCP tab.
+2. Add an MCP server and select **Streamable HTTP**.
+3. Enter a name and the URL `https://mcp.digitalsamba.com/mcp`, then save.
+4. Click **Authenticate** next to the server and log in to Digital Samba.
+
 ### Codex
 
 ```bash
