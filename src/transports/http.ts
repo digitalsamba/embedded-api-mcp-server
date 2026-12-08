@@ -1208,7 +1208,7 @@ export async function startHttpServer(
       </div>
       <div class="card-body">
         <div class="url-box">
-          <code id="serverUrl">${req.protocol}://${req.get("host")}</code>
+          <code id="serverUrl">${req.protocol}://${req.get("host")}/mcp</code>
           <button class="copy-btn" onclick="navigator.clipboard.writeText(document.getElementById('serverUrl').textContent);this.textContent='Copied!';setTimeout(()=>this.textContent='Copy',2000)">Copy</button>
         </div>
       </div>
@@ -1243,29 +1243,47 @@ export async function startHttpServer(
             <button class="accordion-header" aria-expanded="false" onclick="toggleAccordion(this)">
               <div class="platform-icon claude"><svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path d="M17.3041 3.541h-3.6718l6.696 16.918H24Zm-10.6082 0L0 20.459h3.7442l1.3693-3.5527h7.0052l1.3693 3.5528h3.7442L10.5363 3.5409Zm-.3712 10.2232 2.2914-5.9456 2.2914 5.9456Z"/></svg></div>
               <div class="platform-info">
-                <h3>Claude Desktop</h3>
-                <p>Desktop app with MCP support</p>
+                <h3>Claude</h3>
+                <p>claude.ai and Claude Desktop</p>
               </div>
               <svg class="accordion-chevron" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m6 9 6 6 6-6"/></svg>
             </button>
             <div class="accordion-content">
-              <p class="setup-step">Add to your <strong>claude_desktop_config.json</strong>:</p>
+              <p class="setup-step">Open <strong>Customize &gt; Connectors</strong>, click <strong>+ Add</strong>, then <strong>Add custom connector</strong>. Enter this URL and click <strong>Continue</strong>:</p>
               <div class="setup-code">
-                <code>{
-  "mcpServers": {
-    "digitalsamba": {
-      "url": "https://mcp.digitalsamba.com/mcp"
-    }
-  }
-}</code>
+                <code>https://mcp.digitalsamba.com/mcp</code>
                 <button class="copy-code" onclick="copyCode(this)">Copy</button>
               </div>
+              <p class="setup-step">Leave the sign-in method as <strong>OAuth</strong> and click <strong>Add</strong>. Then click <strong>Connect</strong> and log in to Digital Samba.</p>
+              <p class="setup-step">To use it in a chat, click <strong>+</strong> in the message box, choose <strong>Connectors</strong> and switch Digital Samba on.</p>
               <p class="setup-note">
-                <strong>Config file location:</strong><br>
-                macOS: ~/Library/Application Support/Claude/claude_desktop_config.json<br>
-                Windows: %APPDATA%\\Claude\\claude_desktop_config.json
+                <strong>Team and Enterprise plans:</strong><br>
+                An owner adds the connector under Organization settings &gt; Connectors (Add, then Custom, then Web).<br>
+                Each member then clicks Connect under Customize &gt; Connectors.
               </p>
-              <p class="setup-step">Restart Claude Desktop and authenticate when prompted.</p>
+            </div>
+          </div>
+          <div class="accordion-item">
+            <button class="accordion-header" aria-expanded="false" onclick="toggleAccordion(this)">
+              <div class="platform-icon chatgpt"><svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path d="M4 4h16a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H9l-5 4v-4a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2z"/></svg></div>
+              <div class="platform-info">
+                <h3>ChatGPT</h3>
+                <p>Business, Enterprise and Edu, on the web</p>
+              </div>
+              <svg class="accordion-chevron" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m6 9 6 6 6-6"/></svg>
+            </button>
+            <div class="accordion-content">
+              <p class="setup-step">Open <strong>Plugins</strong>, click the plus button, then <strong>Add custom MCP server</strong>. Enter a name and, under <strong>Connection</strong>, this URL:</p>
+              <div class="setup-code">
+                <code>https://mcp.digitalsamba.com/mcp</code>
+                <button class="copy-code" onclick="copyCode(this)">Copy</button>
+              </div>
+              <p class="setup-step">Choose <strong>OAuth</strong> as the authentication, tick <strong>I understand and want to continue</strong> and click <strong>Create as a plugin</strong>. Log in to Digital Samba, then install the plugin.</p>
+              <p class="setup-step">To use it in a chat, type <strong>@</strong> in the message box and select the plugin.</p>
+              <p class="setup-note">
+                <strong>Availability:</strong><br>
+                Your workspace must allow creating plugins with MCP servers. On Business, only admins and owners can create them.
+              </p>
             </div>
           </div>
           <div class="accordion-item">
