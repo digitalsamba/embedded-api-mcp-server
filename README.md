@@ -48,6 +48,7 @@ Add our MCP server to your AI assistant:
 | Claude (claude.ai and Claude Desktop) | `https://mcp.digitalsamba.com/mcp` |
 | Claude Code | `https://mcp.digitalsamba.com/mcp` |
 | ChatGPT | `https://mcp.digitalsamba.com/mcp` |
+| Codex | `https://mcp.digitalsamba.com/mcp` |
 | Other MCP Clients | `https://mcp.digitalsamba.com/mcp` |
 
 ### 3. Authenticate
@@ -95,6 +96,15 @@ Custom MCP servers are available on ChatGPT Business, Enterprise and Edu, on the
 7. Log in to Digital Samba when prompted, then install the plugin.
 
 To use it in a chat, type `@` in the message box and select the plugin. ChatGPT asks you to confirm before it runs a tool that changes data.
+
+### Codex
+
+```bash
+codex mcp add digitalsamba --url https://mcp.digitalsamba.com/mcp
+codex mcp login digitalsamba
+```
+
+The second command opens your browser to log in to Digital Samba. Use the `/mcp` command in Codex to check that the server is connected.
 
 ### Other MCP Clients
 
