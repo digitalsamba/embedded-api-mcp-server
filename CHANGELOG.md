@@ -7,6 +7,31 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [1.8.0] - 2026-12-08
+
+Codex and the ChatGPT desktop app can now sign in, and the setup guides match
+how each client is connected today. No tools added or removed.
+
+### Fixed
+
+- `/oauth/token` accepts the client ID from an HTTP Basic `Authorization`
+  header. Codex and the ChatGPT desktop app authenticate that way and leave
+  `client_id` out of the form body, so their sign-in failed at the token
+  exchange with `invalid_request` (#99).
+
+### Added
+
+- Setup guides for ChatGPT (web and desktop app) and Codex, in the README and
+  on the setup page (#97, #98, #100).
+
+### Changed
+
+- The Claude guide covers claude.ai and Claude Desktop and uses custom
+  connectors in place of `claude_desktop_config.json` (#97).
+- The server URL is shown with its `/mcp` path in the README's Server URL line,
+  the Quick Start table and the setup page's Quick Connect box (#97).
+- The ChatGPT guide on the setup page uses the OpenAI logo (#98).
+
 ## [1.7.1] - 2026-12-07
 
 Wording only; no behaviour change.
