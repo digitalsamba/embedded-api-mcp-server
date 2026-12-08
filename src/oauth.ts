@@ -381,6 +381,28 @@ export async function revokeToken(token: unknown): Promise<void> {
 }
 
 /**
+ * Client ID from an HTTP Basic Authorization header (RFC 6749 section 2.3.1).
+ * Some clients (Codex) authenticate at the token endpoint this way and leave
+ * client_id out of the form body. Returns undefined when the header is not a
+ * usable Basic credential.
+ */
+export function clientIdFromBasicAuth(
+  header: string | undefined,
+): string | undefined {
+  const match = /^Basic\s+(\S+)$/i.exec(header || "");
+  if (!match) return undefined;
+  const decoded = Buffer.from(match[1], "base64").toString("utf8");
+  const separator = decoded.indexOf(":");
+  if (separator < 1) return undefined;
+  try {
+    // Both halves are form-urlencoded before being base64 encoded
+    return decodeURIComponent(decoded.slice(0, separator).replace(/\+/g, " "));
+  } catch {
+    return undefined;
+  }
+}
+
+/**
  * Register a new OAuth client (DCR - RFC 7591)
  */
 export async function registerClient(request: {
