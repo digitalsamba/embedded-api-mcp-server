@@ -1132,4 +1132,33 @@ describe("oauth", () => {
       ).not.toContain(config.clientSecret);
     });
   });
+
+  describe("clientIdFromBasicAuth", () => {
+    const basic = (value: string) =>
+      `Basic ${Buffer.from(value).toString("base64")}`;
+
+    it("reads the client ID from a Basic credential", () => {
+      expect(oauth.clientIdFromBasicAuth(basic("abc123:s3cret"))).toBe(
+        "abc123",
+      );
+    });
+
+    it("form-decodes the client ID", () => {
+      expect(oauth.clientIdFromBasicAuth(basic("my%20client+x:pw"))).toBe(
+        "my client x",
+      );
+    });
+
+    it("returns undefined for a missing, non-Basic or malformed header", () => {
+      expect(oauth.clientIdFromBasicAuth(undefined)).toBeUndefined();
+      expect(oauth.clientIdFromBasicAuth("Bearer abc")).toBeUndefined();
+      expect(
+        oauth.clientIdFromBasicAuth(basic("no-separator")),
+      ).toBeUndefined();
+      expect(
+        oauth.clientIdFromBasicAuth(basic(":only-secret")),
+      ).toBeUndefined();
+      expect(oauth.clientIdFromBasicAuth(basic("%E0%A4%A:pw"))).toBeUndefined();
+    });
+  });
 });

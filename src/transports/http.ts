@@ -46,6 +46,7 @@ import {
   validateClientMetadata,
   revokeToken,
   exchangeAuthorizationCode,
+  clientIdFromBasicAuth,
   getRegisteredClientCount,
   isOAuthSessionId,
   touchSession,
@@ -438,8 +439,10 @@ export async function startHttpServer(
     // Claude calls this after receiving the code at its callback
     // =========================================================================
     app.post("/oauth/token", tokenLimit, async (req, res) => {
-      const { grant_type, code, client_id, redirect_uri, code_verifier } =
-        req.body;
+      const { grant_type, code, redirect_uri, code_verifier } = req.body;
+      // client_secret_basic clients send the client ID in the header only
+      const client_id =
+        req.body.client_id || clientIdFromBasicAuth(req.headers.authorization);
 
       if (grant_type !== "authorization_code") {
         res.status(400).json({
