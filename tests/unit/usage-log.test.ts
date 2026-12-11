@@ -10,7 +10,13 @@ import { Client } from '@modelcontextprotocol/sdk/client/index.js';
 import { InMemoryTransport } from '@modelcontextprotocol/sdk/inMemory.js';
 import { createServer } from '../../src/server';
 import logger from '../../src/logger';
-import { cleanField, clientLabel, keyFingerprint } from '../../src/usage-log';
+import {
+  callerId,
+  cleanField,
+  clientLabel,
+  keyFingerprint,
+  logSessionStart,
+} from '../../src/usage-log';
 
 // version.ts reads import.meta, which this Jest setup cannot load.
 jest.mock('../../src/version', () => ({
@@ -54,6 +60,61 @@ describe('usage-log helpers', () => {
     expect(cleanField('x'.repeat(200))).toHaveLength(80);
     expect(clientLabel({ name: 'claude-ai', version: '0.1.0' })).toBe('claude-ai/0.1.0');
     expect(clientLabel(undefined)).toBeUndefined();
+  });
+});
+
+/** An unsigned JWT with the given claims: callerId never verifies. */
+function jwt(claims: Record<string, unknown>): string {
+  const part = (o: object) => Buffer.from(JSON.stringify(o)).toString('base64url');
+  return `${part({ alg: 'RS256', typ: 'JWT' })}.${part(claims)}.signature`;
+}
+
+describe('callerId', () => {
+  const TEAM = 'team:22222222-2222-4222-8222-222222222222';
+
+  it('keeps fingerprinting developer keys as before', () => {
+    expect(callerId(ID)).toBe(keyFingerprint(ID));
+    expect(callerId(undefined)).toBeUndefined();
+  });
+
+  it('fingerprints the team scope of an OAuth token, the same across sign-ins', () => {
+    const first = jwt({ sub: '42', jti: 'a', scopes: [TEAM] });
+    const second = jwt({ sub: '42', jti: 'b', scopes: ['other', TEAM] });
+    expect(callerId(first)).toBe(keyFingerprint(TEAM));
+    expect(callerId(second)).toBe(callerId(first));
+    expect(callerId(first)).not.toBe(keyFingerprint(first));
+  });
+
+  it('falls back to the account for a token without a team scope', () => {
+    expect(callerId(jwt({ sub: '42', scopes: [] }))).toBe(keyFingerprint('account:42'));
+    expect(callerId(jwt({ sub: 42 }))).toBe(keyFingerprint('account:42'));
+  });
+
+  it('falls back to the credential for anything it cannot read', () => {
+    const odd = 'a.b.c';
+    expect(callerId(odd)).toBe(keyFingerprint(odd));
+    const noClaims = jwt({ jti: 'x' });
+    expect(callerId(noClaims)).toBe(keyFingerprint(noClaims));
+  });
+});
+
+describe('session_start line', () => {
+  it('logs session, auth, caller and client, with the session id cut to 8', () => {
+    (logger.info as jest.Mock).mockClear();
+    logSessionStart({
+      session: '0123456789abcdef',
+      auth: 'oauth',
+      caller: 'abcdefabcdef',
+      client: 'claude-ai/0.1.0',
+    });
+    const [msg] = (logger.info as jest.Mock).mock.calls.map((c) => String(c[0]));
+    expect(msg.startsWith('session_start ')).toBe(true);
+    expect(JSON.parse(msg.slice('session_start '.length))).toEqual({
+      session: '01234567',
+      auth: 'oauth',
+      caller: 'abcdefabcdef',
+      client: 'claude-ai/0.1.0',
+    });
   });
 });
 

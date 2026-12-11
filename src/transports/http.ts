@@ -36,6 +36,7 @@ import {
 import { resolveApiUrls, apiHost } from "../api-urls.js";
 import { getStoreStatus } from "../session-store.js";
 import { healthProblems } from "../health.js";
+import { callerId, clientLabel, logSessionStart } from "../usage-log.js";
 import {
   loadOAuthConfig,
   getAuthorizationServerMetadata,
@@ -540,6 +541,17 @@ export async function startHttpServer(
           onsessioninitialized: (id) => {
             transports.add(id, transport);
             logger.info(`Session initialized: ${id}`);
+            const key = (req as any).apiKey as string | undefined;
+            logSessionStart({
+              session: id,
+              auth: !key
+                ? "none"
+                : (req as any).isOAuthSession
+                  ? "oauth"
+                  : "key",
+              caller: callerId(key),
+              client: clientLabel(req.body?.params?.clientInfo),
+            });
           },
           onsessionclosed: (id) => {
             transports.remove(id);
