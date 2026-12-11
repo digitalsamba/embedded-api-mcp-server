@@ -22,7 +22,7 @@ import logger from "./logger.js";
 import { setUserAgentVersion } from "./user-agent.js";
 import {
   clientLabel,
-  keyFingerprint,
+  callerId,
   logToolCall,
   ToolOutcome,
 } from "./usage-log.js";
@@ -619,7 +619,7 @@ export function createServer(config: ServerConfig = {}): Server {
       session: extra?.sessionId,
       // The HTTP transport puts the caller's key in apiKeyContext; the API
       // client uses that one first, so fingerprint the same key.
-      caller: keyFingerprint(getApiKeyFromRequest(null) ?? getApiKey()),
+      caller: callerId(getApiKeyFromRequest(null) ?? getApiKey()),
       client: clientLabel(server.getClientVersion()),
     });
     try {
