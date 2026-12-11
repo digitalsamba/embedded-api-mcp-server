@@ -7,6 +7,24 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [1.8.1] - 2026-12-11
+
+The usage log can now say who opens each session and count OAuth users per
+team. No tools added or removed, and nothing changes for clients.
+
+### Added
+
+- A `session_start {json}` log line for each new MCP session, with the auth
+  type (`oauth`, `key` or `none`), the caller fingerprint and the client
+  name/version. The `Session initialized` line is kept (#102, #103).
+
+### Changed
+
+- For OAuth sessions, the `caller` fingerprint in `tool_call` and
+  `session_start` lines is now taken from the token's team
+  (`team:<public_id>` scope), so one team keeps one caller across sign-ins.
+  Developer-key callers are unchanged (#102, #103).
+
 ## [1.8.0] - 2026-12-08
 
 Codex and the ChatGPT desktop app can now sign in, and the setup guides match
