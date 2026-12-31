@@ -284,7 +284,8 @@
     "GET /api/v1/sessions": {
       "operationId": "getAllSessions",
       "tools": [
-        "list-sessions"
+        "list-sessions",
+        "investigate-session"
       ],
       "resources": [
         "digitalsamba://sessions"
@@ -369,7 +370,8 @@
     "GET /api/v1/sessions/{session}/participants": {
       "operationId": "getAllSessionParticipants",
       "tools": [
-        "list-session-participants"
+        "list-session-participants",
+        "investigate-session"
       ],
       "resources": [
         "digitalsamba://sessions/{sessionId}/participants"
@@ -866,7 +868,8 @@
         "export-session-summary",
         "get-session-analytics",
         "get-session-statistics",
-        "get-session-statistics-details"
+        "get-session-statistics-details",
+        "investigate-session"
       ],
       "resources": [
         "digitalsamba://analytics/sessions/{sessionId}",
@@ -886,14 +889,16 @@
       "operationId": "exportParticipantLogs",
       "tools": [
         "get-participant-diagnostics",
-        "get-session-diagnostics"
+        "get-session-diagnostics",
+        "investigate-session"
       ]
     },
     "GET /api/v1/participants/{participant}/rtcstats": {
       "operationId": "exportParticipantRTCStats",
       "tools": [
         "get-participant-diagnostics",
-        "get-session-diagnostics"
+        "get-session-diagnostics",
+        "investigate-session"
       ]
     },
     "POST /api/v1/rooms/{room}/transcription/start": {

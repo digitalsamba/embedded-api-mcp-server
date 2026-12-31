@@ -71,9 +71,9 @@ export function buildServerInstructions(
       "Facts about one session (duration, participant counts, minutes): get-session-details. The session statistics and analytics tools return the same data, so do not call them as well.",
     );
   }
-  if (has("get-session-diagnostics", "get-participant-diagnostics")) {
+  if (has("investigate-session", "get-participant-diagnostics")) {
     rules.push(
-      "Someone had a problem in a call: get-participant-diagnostics for one person, get-session-diagnostics for everyone in the session.",
+      "Someone had a problem in a call, or what happened in a call: start with investigate-session. It finds the latest finished session itself and returns the facts, the participants and their problems in one call. Then get-participant-diagnostics for the detail on one person.",
     );
   }
   if ([...toolNames].some((name) => name.includes("delete"))) {

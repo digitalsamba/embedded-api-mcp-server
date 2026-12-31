@@ -320,7 +320,11 @@ describe("diagnostics tools", () => {
 
   it("registers both tools as read-only", () => {
     const tools = registerDiagnosticsTools();
-    expect(tools.map((t) => t.name)).toEqual(["get-participant-diagnostics", "get-session-diagnostics"]);
+    expect(tools.map((t) => t.name)).toEqual([
+      "get-participant-diagnostics",
+      "get-session-diagnostics",
+      "investigate-session",
+    ]);
     tools.forEach((t) => expect(t.annotations?.readOnlyHint).toBe(true));
   });
 

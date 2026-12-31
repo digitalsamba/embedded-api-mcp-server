@@ -9,6 +9,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- `investigate-session`: what happened in a call, in one read. It returns the
+  session's facts, its participants and their call problems, and finds the
+  latest finished session when no ID is given. Tool count: **173** (#118).
 - The server sends `instructions` when a client connects. Clients that load
   tools on demand use them to decide when to look for ours. They name only the
   tools the connection has, and say so when it is read-only or limited to some

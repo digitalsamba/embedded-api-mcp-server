@@ -175,7 +175,7 @@ Use the server URL `https://mcp.digitalsamba.com/mcp` with any MCP-compatible cl
 
 ## Available Tools
 
-The MCP server provides **172 tools** covering the complete Digital Samba API.
+The MCP server provides **173 tools** covering the complete Digital Samba API.
 
 ### Room Management (13 tools)
 | Tool | Description |
@@ -396,9 +396,10 @@ The MCP server provides **172 tools** covering the complete Digital Samba API.
 | `export-session-summary` | Export summary |
 | `export-session-metadata` | Export metadata |
 
-### Call Diagnostics (2 tools)
+### Call Diagnostics (3 tools)
 | Tool | Description |
 |------|-------------|
+| `investigate-session` | What happened in a call: session facts, participants and their call problems in one read. Finds the latest finished session when no ID is given |
 | `get-participant-diagnostics` | Diagnose one participant's call: media quality from WebRTC stats, plus camera/microphone, permission, autoplay and connection problems from client logs |
 | `get-session-diagnostics` | Run the same checks across a session's participants (12 per call, paged with `offset`) |
 
