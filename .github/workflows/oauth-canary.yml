@@ -1,0 +1,80 @@
+# Can people sign in to production? (#75)
+#
+# Runs scripts/oauth-canary.mjs every hour. On failure it opens an issue
+# labelled oauth-down; when the check passes again it closes it.
+#
+# Optional, see the script's header:
+#   - variable OAUTH_CANARY_CLIENT_ID: a client registration to reuse
+#   - secret OAUTH_CANARY_SESSION: a test account's access token, for the
+#     signed-in check
+#
+# Schedules only run from the default branch (main), so this starts with the
+# release that contains it.
+
+name: OAuth Sign-in Check
+
+on:
+  schedule:
+    - cron: '17 * * * *'  # off the hour, when GitHub's scheduler is busiest
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  issues: write
+
+concurrency:
+  group: oauth-canary
+  cancel-in-progress: false
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v5
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v5
+        with:
+          node-version: '22.x'
+
+      - name: Check sign-in
+        shell: bash
+        env:
+          OAUTH_CANARY_CLIENT_ID: ${{ vars.OAUTH_CANARY_CLIENT_ID }}
+          OAUTH_CANARY_SESSION: ${{ secrets.OAUTH_CANARY_SESSION }}
+        run: |
+          set -o pipefail
+          node scripts/oauth-canary.mjs https://mcp.digitalsamba.com | tee "$RUNNER_TEMP/result.txt"
+
+      - name: Report failure
+        if: failure()
+        run: |
+          OPEN=$(gh issue list --label oauth-down --state open --json number --jq '.[0].number // empty')
+          if [ -n "$OPEN" ]; then
+            echo "Already reported in #$OPEN"
+            exit 0
+          fi
+          gh label create oauth-down --color B60205 --description "The scheduled sign-in check fails" 2>/dev/null || true
+          {
+            echo "The hourly sign-in check of https://mcp.digitalsamba.com fails:"
+            echo
+            echo '```'
+            cat "$RUNNER_TEMP/result.txt" 2>/dev/null || echo "no output"
+            echo '```'
+            echo
+            echo "Run: $GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID"
+            echo
+            echo "What each result means: \`scripts/oauth-canary.mjs\`. This issue closes itself when the check passes."
+          } > "$RUNNER_TEMP/body.md"
+          gh issue create --title "Sign-in to the production MCP server fails" --label oauth-down --body-file "$RUNNER_TEMP/body.md"
+
+      - name: Close the report once it passes
+        if: success()
+        run: |
+          for N in $(gh issue list --label oauth-down --state open --json number --jq '.[].number'); do
+            gh issue close "$N" --comment "The sign-in check passes again."
+          done
