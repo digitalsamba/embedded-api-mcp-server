@@ -24,6 +24,7 @@ import {
   defaultRoomSettings,
   updateRoomSettings,
 } from "./room-settings.js";
+import { describeUnapplied } from "./unapplied-settings.js";
 
 /**
  * The API has no room name field, so a `name` sent to it is silently dropped (#37). Its own `topic`
@@ -1021,6 +1022,11 @@ export function registerRoomTools(): Tool[] {
   ];
 }
 
+function declaredSettings(toolName: string): Set<string> {
+  const tool = registerRoomTools().find((t) => t.name === toolName);
+  return new Set(Object.keys(tool?.inputSchema.properties ?? {}));
+}
+
 /**
  * Execute a room management tool
  *
@@ -1127,7 +1133,18 @@ export async function executeRoomTool(
           content: [
             {
               type: "text",
-              text: `Room created successfully!${nameNote ? `\n\n${nameNote}` : ""}\n\n${JSON.stringify(room, null, 2)}`,
+              text: [
+                `Room created successfully!`,
+                nameNote,
+                describeUnapplied(
+                  normalizedSettings,
+                  room,
+                  declaredSettings("create-room"),
+                ),
+                JSON.stringify(room, null, 2),
+              ]
+                .filter(Boolean)
+                .join("\n\n"),
             },
           ],
         };
@@ -1180,7 +1197,18 @@ export async function executeRoomTool(
           content: [
             {
               type: "text",
-              text: `Room updated successfully!${nameNote ? `\n\n${nameNote}` : ""}\n\n${JSON.stringify(room, null, 2)}`,
+              text: [
+                `Room updated successfully!`,
+                nameNote,
+                describeUnapplied(
+                  normalizedSettings,
+                  room,
+                  declaredSettings("update-room"),
+                ),
+                JSON.stringify(room, null, 2),
+              ]
+                .filter(Boolean)
+                .join("\n\n"),
             },
           ],
         };
