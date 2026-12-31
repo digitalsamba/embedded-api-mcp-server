@@ -105,6 +105,8 @@ export const BOOLEAN_FIELDS = new Set([
   "sounds_enabled",
   "soundsEnabled",
   // Breakout room settings
+  "breakout_end_on_timer",
+  "is_audio_only",
   "auto_assign",
   "autoAssign",
   // Poll settings
@@ -134,8 +136,8 @@ export function normalizeBooleans<T extends Record<string, unknown>>(
   const result = { ...obj } as Record<string, unknown>;
 
   for (const [key, value] of Object.entries(result)) {
-    // Check if this is a known boolean field
-    if (BOOLEAN_FIELDS.has(key)) {
+    // Known boolean fields; every API setting named *_enabled is one
+    if (BOOLEAN_FIELDS.has(key) || key.endsWith("_enabled")) {
       const normalized = normalizeBoolean(value);
       if (normalized !== undefined) {
         result[key] = normalized;

@@ -19,6 +19,11 @@ import logger from "../../logger.js";
 import { compareApplied, verifiedWrite } from "../verified-write.js";
 import { normalizeBooleans } from "../../utils.js";
 import { getToolAnnotations } from "../../tool-annotations.js";
+import {
+  createRoomSettings,
+  defaultRoomSettings,
+  updateRoomSettings,
+} from "./room-settings.js";
 
 /**
  * The API has no room name field, so a `name` sent to it is silently dropped (#37). Its own `topic`
@@ -359,6 +364,7 @@ export function registerRoomTools(): Tool[] {
             description:
               "When the room expires, as an ISO 8601 date-time in the future; null for never",
           },
+          ...createRoomSettings,
         },
       },
     },
@@ -663,6 +669,7 @@ export function registerRoomTools(): Tool[] {
             description:
               "When the room expires, as an ISO 8601 date-time in the future; null for never",
           },
+          ...updateRoomSettings,
         },
         required: ["room_id"],
       },
@@ -806,7 +813,7 @@ export function registerRoomTools(): Tool[] {
     {
       name: "update-default-room-settings",
       description:
-        '[Room Management] Update the default settings template for all future rooms. Use when users say: "change default room settings", "update room defaults", "modify default configuration", "set default language", "change default room template". Requires settings object. Affects only new rooms created after this change.',
+        '[Room Management] Update the default settings template for all future rooms. Use when users say: "change default room settings", "update room defaults", "modify default configuration", "set default language", "change default room template". Requires settings object; settings mean the same as in create-room. Affects only new rooms created after this change.',
       annotations: getToolAnnotations(
         "update-default-room-settings",
         "Update Default Room Settings",
@@ -876,6 +883,7 @@ export function registerRoomTools(): Tool[] {
                   "Has no effect: not a team default setting (set it per room with create-room / update-room)",
               },
               default_role: { type: "string" },
+              ...defaultRoomSettings,
             },
           },
         },

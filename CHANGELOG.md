@@ -14,6 +14,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   leaves only those tool groups and their resources. The default is still every
   tool. The `session_start` log line records the limits (#109).
 - The start page shows how to limit the tools.
+- `create-room` and `update-room` declare every room setting in the API (75 more
+  each), and `update-default-room-settings` every team default (67 more), with
+  the allowed values. They were passed on before, but clients could not know
+  they existed (#110).
 - `list-room-sessions` takes a `live` filter, so the running session's id can be
   found before calling `end-session`.
 
@@ -27,6 +31,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - The setup commands on the server's start page show that server's own address.
   The dev server's page used to give out the production one.
+- On/off settings sent as `1` or `"true"` are now converted for every
+  `*_enabled` setting. Only a fixed list was covered.
 - The CLI no longer overrides `DIGITAL_SAMBA_API_URL` with production when
   `--api-url` is not given.
 - README: a sign-in lasts 30 days and is extended with use, not 24 hours.
