@@ -23,6 +23,8 @@ const stats = (over = {}) => ({
   session_start_time: "2026-01-01T10:00:00Z",
   session_end_time: "2026-01-01T10:30:30Z",
   participation_minutes: 60,
+  broadcasted_minutes: 58,
+  subscribed_minutes: 0,
   active_participants: 2,
   max_concurrent_participants: 2,
   ...over,
@@ -65,7 +67,7 @@ describe("investigate-session", () => {
     const api = client();
     const { body } = await run({ sessionId: "s1" }, api);
     expect(api.listSessions).not.toHaveBeenCalled();
-    expect(body.session).toMatchObject({ sessionId: "s1", room: "Synthetic room", durationMinutes: 30.5, mostAtOnce: 2 });
+    expect(body.session).toMatchObject({ sessionId: "s1", room: "Synthetic room", durationMinutes: 30.5, mostAtOnce: 2, sentMinutes: 58, receivedMinutes: 0 });
     expect(body.participants).toMatchObject({ recorded: 2, checked: 2, withProblems: 0 });
     expect(body.participants.results.map((r: any) => r.participantId)).toEqual(["p0", "p1"]);
     expect(body.chosenBecause).toBeUndefined();
