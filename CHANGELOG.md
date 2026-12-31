@@ -27,6 +27,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+- `get-participant-diagnostics` no longer returns `problems: false` for a
+  participant it could not check because of the API's rate limit.
 - `get-session-diagnostics` no longer counts a participant as having a problem
   only because their client log is empty, when their WebRTC stats are fine.
 - `get-recordings` no longer claims to filter by date, and
