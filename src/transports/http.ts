@@ -28,6 +28,7 @@ import { SessionRegistry } from "../session-registry.js";
 import { registerAuthorizeRoutes } from "./oauth-routes.js";
 import { rateLimit } from "../rate-limit.js";
 import { isPublicRequest } from "./public-paths.js";
+import { escapeHtml } from "../oauth-consent.js";
 import {
   wwwAuthenticate,
   protectedResourceMetadata,
@@ -765,6 +766,12 @@ export async function startHttpServer(
       return res.json(serverInfo);
     }
 
+    // The address customers should connect to: this deployment's own, so dev
+    // never hands out production setup commands
+    const mcpUrl = escapeHtml(
+      `${(oauthConfig?.issuer ?? `${req.protocol}://${req.get("host")}`).replace(/\/+$/, "")}/mcp`,
+    );
+
     // Return branded HTML landing page for browsers
     const html = `<!DOCTYPE html>
 <html lang="en">
@@ -1223,7 +1230,7 @@ export async function startHttpServer(
       </div>
       <div class="card-body">
         <div class="url-box">
-          <code id="serverUrl">${req.protocol}://${req.get("host")}/mcp</code>
+          <code id="serverUrl">${mcpUrl}</code>
           <button class="copy-btn" onclick="navigator.clipboard.writeText(document.getElementById('serverUrl').textContent);this.textContent='Copied!';setTimeout(()=>this.textContent='Copy',2000)">Copy</button>
         </div>
       </div>
@@ -1248,7 +1255,7 @@ export async function startHttpServer(
             <div class="accordion-content">
               <p class="setup-step">Run this command in your terminal:</p>
               <div class="setup-code">
-                <code>claude mcp add --transport http digitalsamba https://mcp.digitalsamba.com/mcp</code>
+                <code>claude mcp add --transport http digitalsamba ${mcpUrl}</code>
                 <button class="copy-code" onclick="copyCode(this)">Copy</button>
               </div>
               <p class="setup-step">Then use the <strong>/mcp</strong> command in Claude Code to authenticate.</p>
@@ -1266,7 +1273,7 @@ export async function startHttpServer(
             <div class="accordion-content">
               <p class="setup-step">Open <strong>Customize &gt; Connectors</strong>, click <strong>+ Add</strong>, then <strong>Add custom connector</strong>. Enter this URL and click <strong>Continue</strong>:</p>
               <div class="setup-code">
-                <code>https://mcp.digitalsamba.com/mcp</code>
+                <code>${mcpUrl}</code>
                 <button class="copy-code" onclick="copyCode(this)">Copy</button>
               </div>
               <p class="setup-step">Leave the sign-in method as <strong>OAuth</strong> and click <strong>Add</strong>. Then click <strong>Connect</strong> and log in to Digital Samba.</p>
@@ -1290,7 +1297,7 @@ export async function startHttpServer(
             <div class="accordion-content">
               <p class="setup-step">Open <strong>Plugins</strong>, click the plus button, then <strong>Add custom MCP server</strong>. Enter a name and, under <strong>Connection</strong>, this URL:</p>
               <div class="setup-code">
-                <code>https://mcp.digitalsamba.com/mcp</code>
+                <code>${mcpUrl}</code>
                 <button class="copy-code" onclick="copyCode(this)">Copy</button>
               </div>
               <p class="setup-step">Choose <strong>OAuth</strong> as the authentication, tick <strong>I understand and want to continue</strong> and click <strong>Create as a plugin</strong>. Log in to Digital Samba, then install the plugin.</p>
@@ -1314,7 +1321,7 @@ export async function startHttpServer(
             <div class="accordion-content">
               <p class="setup-step">Run this command in your terminal:</p>
               <div class="setup-code">
-                <code>codex mcp add digitalsamba --url https://mcp.digitalsamba.com/mcp</code>
+                <code>codex mcp add digitalsamba --url ${mcpUrl}</code>
                 <button class="copy-code" onclick="copyCode(this)">Copy</button>
               </div>
               <p class="setup-step">Then log in to Digital Samba:</p>
@@ -1337,7 +1344,7 @@ export async function startHttpServer(
             <div class="accordion-content">
               <p class="setup-step">Use the server URL with any MCP-compatible client:</p>
               <div class="setup-code">
-                <code>https://mcp.digitalsamba.com/mcp</code>
+                <code>${mcpUrl}</code>
                 <button class="copy-code" onclick="copyCode(this)">Copy</button>
               </div>
               <p class="setup-step">The server supports <strong>Streamable HTTP</strong> transport with <strong>OAuth 2.0</strong> authentication.</p>

@@ -48,7 +48,6 @@ const { values: args, positionals } = parseArgs({
     "api-url": {
       type: "string",
       short: "u",
-      default: "https://api.digitalsamba.com/api/v1",
     },
     "log-level": {
       type: "string",
@@ -127,7 +126,11 @@ For use with Claude Desktop, add to your config file:
 
 // Set environment variables from command-line arguments
 process.env.DS_LOG_LEVEL = args["log-level"];
-process.env.DIGITAL_SAMBA_API_URL = args["api-url"];
+// No default here: the server falls back to production by itself, and a default
+// would silently override DIGITAL_SAMBA_API_URL
+if (args["api-url"]) {
+  process.env.DIGITAL_SAMBA_API_URL = args["api-url"];
+}
 process.env.DS_SHOW_VERSION_ON_START = args["show-version-on-start"]
   ? "true"
   : "false";

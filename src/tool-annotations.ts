@@ -29,7 +29,8 @@ export interface ToolAnnotations {
  * Annotation rules:
  * - list-*, get-*: readOnly, idempotent (read operations)
  * - create-*: not readOnly, not idempotent (creates new resources)
- * - update-*: not readOnly, idempotent (updates are repeatable)
+ * - update-*: not readOnly, idempotent (updates are repeatable);
+ *   update-default-room-settings is also destructive (team-wide)
  * - delete-*, hard-delete-*, bulk-delete-*: destructive (irreversible)
  * - All tools: openWorld (interact with Digital Samba API)
  *
@@ -89,6 +90,15 @@ export function getToolAnnotations(
     annotations.readOnlyHint = false;
     annotations.destructiveHint = false;
     annotations.idempotentHint = false;
+    return annotations;
+  }
+
+  // Overwrites the defaults for every new room of the whole team, and the old
+  // values are not kept anywhere, so clients should ask first
+  if (toolName === "update-default-room-settings") {
+    annotations.readOnlyHint = false;
+    annotations.destructiveHint = true;
+    annotations.idempotentHint = true;
     return annotations;
   }
 
