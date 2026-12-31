@@ -7,11 +7,18 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [1.11.0] - 2026-12-31
+
+The start page shows what you can ask and what has changed. An hourly check now
+tells us if people can no longer sign in. No tools added or removed.
+
 ### Added
 
 - The start page shows example questions and a short "What's New" list, kept in
   `src/whats-new.ts`. A test fails when a minor release is missing from it.
 - The start page has a description and link preview tags.
+- A scheduled check that signing in to production works
+  (`scripts/oauth-canary.mjs`). It opens an issue when it fails (#75).
 
 ### Changed
 

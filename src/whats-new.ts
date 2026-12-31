@@ -48,4 +48,4 @@ export const WHATS_NEW: readonly WhatsNewEntry[] = [
 ];
 
 /** Minor or major releases with nothing a customer would notice. */
-export const NO_CUSTOMER_NEWS: readonly string[] = [];
+export const NO_CUSTOMER_NEWS: readonly string[] = ["1.11.0"];
