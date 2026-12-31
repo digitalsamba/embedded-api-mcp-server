@@ -74,6 +74,8 @@ src/
 ├── errors.ts             # Error type definitions
 ├── tool-access.ts        # Per-connection limits from the URL: ?read_only=true&groups=rooms,sessions
 ├── server-instructions.ts # `instructions` sent on initialize; names only tools the connection has
+├── start-page.ts         # HTML page browsers get at /
+├── whats-new.ts          # Customer-facing release news on that page; a minor release needs an entry (or NO_CUSTOMER_NEWS)
 ├── tool-annotations.ts   # readOnlyHint/destructiveHint annotations for all tools
 ├── transports/
 │   ├── stdio.ts          # stdio transport

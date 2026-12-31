@@ -7,6 +7,22 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+
+- The start page shows example questions and a short "What's New" list, kept in
+  `src/whats-new.ts`. A test fails when a minor release is missing from it.
+- The start page has a description and link preview tags.
+
+### Changed
+
+- The start page links to the changelog, blog posts and support in place of the
+  health check and OAuth metadata.
+
+### Fixed
+
+- The start page's status follows `/health`. It always said "Server
+  operational" before.
+
 ## [1.10.0] - 2026-12-31
 
 Ask what went wrong in a call and get the answer from one tool,
