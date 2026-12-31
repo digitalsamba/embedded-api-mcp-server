@@ -445,6 +445,18 @@ describe("diagnostics tools", () => {
     expect(body.withProblems).toBe(0);
   });
 
+  it("does not count an empty log as a problem when the stats are fine", async () => {
+    const healthy = dump([
+      [39, "PC_0", { iceServers: [{}] }, T0],
+      [24, "PC_0", "checking", T0 + 100],
+      [24, "PC_0", "connected", T0 + 300],
+      [25, "PC_0", "connected", T0 + 500],
+    ]);
+    const d = await diagnoseParticipant(client({ getParticipantRtcstats: jest.fn().mockResolvedValue(healthy) }), "p1");
+    expect(d.findings).toEqual(["No client logs were received from this participant."]);
+    expect(d.problems).toBe(false);
+  });
+
   it("gunzips the dump in the API client", async () => {
     const { DigitalSambaApiClient } = await import("../../src/digital-samba-api");
     const api = new DigitalSambaApiClient("k", "https://api.example.test/api/v1");

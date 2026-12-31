@@ -38,6 +38,9 @@ const SESSION_CONCURRENCY = 4;
 /** Findings that say "nothing wrong" rather than name a problem. */
 const NO_PROBLEM = /^No (problems found|known problem patterns)/;
 
+/** The finding for a log that exists but is empty. */
+const NO_LOGS = /^No client logs were received/;
+
 export const DIAGNOSTICS_TOOL_NAMES = [
   "get-participant-diagnostics",
   "get-session-diagnostics",
@@ -215,7 +218,11 @@ export async function diagnoseParticipant(
     ...(result.rtcstats?.findings.filter(ok) ?? []),
     ...(result.logs?.findings.filter(ok) ?? []),
   ];
-  result.problems = result.findings.length > 0;
+  // An empty log is only a problem when there are no stats either: then nothing
+  // shows that this participant ever got into the call.
+  result.problems = result.findings.some(
+    (f) => !(NO_LOGS.test(f) && result.rtcstats),
+  );
   if (result.rtcstatsUnavailable)
     result.findings.push(result.rtcstatsUnavailable);
   if (result.logsUnavailable) result.findings.push(result.logsUnavailable);
@@ -450,6 +457,9 @@ async function investigateSession(
       mostAtOnce: s.max_concurrent_participants ?? undefined,
       distinctBrowsers: s.active_participants,
       participationMinutes: s.participation_minutes,
+      // Audio/video sent and received, over all participants
+      sentMinutes: s.broadcasted_minutes,
+      receivedMinutes: s.subscribed_minutes,
     };
     if (s.session_live) {
       notes.push(

@@ -27,6 +27,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+- `get-session-diagnostics` no longer counts a participant as having a problem
+  only because their client log is empty, when their WebRTC stats are fine.
 - `get-recordings` no longer claims to filter by date, and
   `get-usage-analytics` no longer claims to return growth rates. Neither they
   nor `get-usage-statistics` send the assistant to a resource, which many
