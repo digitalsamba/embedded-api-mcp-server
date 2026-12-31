@@ -40,6 +40,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   `--api-url` is not given.
 - README: a sign-in lasts 30 days and is extended with use, not 24 hours.
 
+### Security
+
+- Updated dependencies with known vulnerabilities. `hono` is the only one that
+  ships with the server; the others are development tools.
+
 ## [1.8.1] - 2026-12-11
 
 The usage log can now say who opens each session and count OAuth users per
