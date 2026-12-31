@@ -413,6 +413,36 @@ A ban covers every room of the team. Bans are made by a moderator during a live 
 
 ---
 
+## Limiting Tools
+
+By default a connection gets every tool. You can limit it by adding parameters to the server URL, for example to switch off tools you don't use, or to make sure your assistant can't change anything.
+
+| Parameter | Effect |
+|-----------|--------|
+| `read_only=true` | Only tools that read data. Nothing can be created, changed or deleted |
+| `groups=...` | Only the named tool groups, separated by commas |
+
+Look into call problems without being able to change anything:
+
+```
+https://mcp.digitalsamba.com/mcp?read_only=true&groups=sessions,diagnostics,analytics
+```
+
+In a terminal, put quotes around the URL:
+
+```bash
+claude mcp add --transport http digitalsamba "https://mcp.digitalsamba.com/mcp?read_only=true"
+```
+
+**Groups:** `rooms`, `sessions`, `recordings`, `live` (live session controls), `analytics`, `communication`, `polls`, `quizzes`, `library`, `roles`, `webhooks`, `account`, `exports`, `diagnostics`, `bans`. They match the sections under [Available Tools](#available-tools), and also limit the matching resources.
+
+- To change the limits, change the URL in your assistant and connect again.
+- An unknown group or value is refused, so a typing mistake can't give full access.
+- `get-session-summary` and `generate-token` are not available in read-only mode, because the first can start an AI job and the second creates a way into a room.
+- The limits guard against mistakes by the assistant. They don't reduce the rights of the account or developer key you connect with.
+
+---
+
 ## Troubleshooting
 
 ### Authentication Issues

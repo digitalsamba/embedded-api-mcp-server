@@ -116,6 +116,10 @@ export interface SessionStartRecord {
   caller?: string;
   /** MCP client name/version from the initialize request. */
   client?: string;
+  /** Set when the connection is read-only (see tool-access.ts). */
+  read_only?: true;
+  /** Tool groups the connection is limited to, if any. */
+  groups?: string[];
 }
 
 export function logSessionStart(record: SessionStartRecord): void {
