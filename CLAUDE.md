@@ -106,6 +106,7 @@ Implementation notes:
 
 - 172 tools (actions) and 41 resources (read-only, `digitalsamba://` URIs)
 - Because many MCP clients don't expose resources, most resources have "reader tool" equivalents (`list-rooms`, `get-recordings`, etc.). Keep both in sync when adding functionality
+- Room settings live in `src/tools/room-management/room-settings.ts`; `tests/unit/room-settings.test.ts` fails when the stored spec has a setting the room tools do not declare
 - Tool groups (`TOOL_GROUPS` in `src/tool-access.ts`) are in customers' URLs: never rename or remove one. A new tool module needs a group there and in `toolRegistry` (`src/server.ts`), and a new resource prefix needs a line in `resourceGroup`. Read-only mode trusts `readOnlyHint`, so a wrong annotation is a bug
 - All tools carry annotations (`readOnlyHint`, `destructiveHint`) via `src/tool-annotations.ts`
 
