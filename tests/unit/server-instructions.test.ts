@@ -53,7 +53,7 @@ describe('server instructions', () => {
     const { instructions } = await connect('');
     expect(instructions).toMatch(/^Use these tools for the user's Digital Samba video calls/);
     expect(instructions.length).toBeLessThanOrEqual(MAX_INSTRUCTIONS_LENGTH);
-    expect(instructions).toContain('get-session-diagnostics');
+    expect(instructions).toContain('investigate-session');
     expect(instructions).toMatch(/Deleting is permanent/);
     expect(instructions).not.toContain('This connection');
   });

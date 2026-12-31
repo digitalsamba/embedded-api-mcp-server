@@ -41,6 +41,7 @@ const NO_PROBLEM = /^No (problems found|known problem patterns)/;
 export const DIAGNOSTICS_TOOL_NAMES = [
   "get-participant-diagnostics",
   "get-session-diagnostics",
+  "investigate-session",
 ] as const;
 
 export function registerDiagnosticsTools(): Tool[] {
@@ -90,6 +91,41 @@ export function registerDiagnosticsTools(): Tool[] {
           },
         },
         required: ["sessionId"],
+      },
+    },
+    {
+      name: "investigate-session",
+      description: `[Diagnostics] Find out what happened in a call: one read of the session's facts, who was in it, and each participant's call problems. Start here when users say: "someone couldn't hear", "no sound in yesterday's call", "what went wrong in the last meeting", "why did they drop out". Give sessionId if you know it. Otherwise it takes the latest finished session, of one room if roomId is given, and lists other recent ones so you can check it is the right call. Set participant to look at one person only. Replaces separate calls to list-sessions, get-session-details, list-session-participants and get-session-diagnostics. For the full detail on one person, follow up with get-participant-diagnostics. Checks up to ${SESSION_BATCH_SIZE} participants per call; when nextOffset is returned, call again with the same sessionId and that offset.`,
+      annotations: getToolAnnotations(
+        "investigate-session",
+        "Investigate Session",
+      ),
+      inputSchema: {
+        type: "object",
+        properties: {
+          sessionId: {
+            type: "string",
+            description:
+              "Session ID. Leave out to use the latest finished session.",
+          },
+          roomId: {
+            type: "string",
+            description:
+              "Room ID or friendly URL: use the latest finished session of this room. Ignored when sessionId is given.",
+          },
+          participant: {
+            type: "string",
+            description:
+              "Only this person: participant ID, external ID, or part of their name.",
+          },
+          offset: {
+            type: "integer",
+            minimum: 0,
+            description:
+              "Skip this many participants (the nextOffset of the previous call). Default 0.",
+          },
+        },
+        required: [],
       },
     },
   ];
@@ -220,6 +256,254 @@ const text = (value: unknown) => ({
   ],
 });
 
+/**
+ * Check a batch of participants, and say where to resume when the batch is not
+ * the end or the API throttled us.
+ */
+async function checkParticipants(
+  apiClient: DigitalSambaApiClient,
+  participants: Participant[],
+  offset: number,
+  total: number,
+) {
+  // Once the throttle answers 429, every further request in this call
+  // would too: stop asking and hand back where to resume.
+  let throttled: { retryAfterSeconds?: number } | undefined;
+  const rows = await mapLimited(
+    participants,
+    SESSION_CONCURRENCY,
+    async (p) => {
+      const base = {
+        participantId: p.id,
+        name: p.name,
+        role: p.role,
+        joined: p.join_time,
+        left: p.leave_time,
+      };
+      if (throttled) return { ...base, checked: false as const };
+      const d = await diagnoseParticipant(apiClient, p.id);
+      if (d.rateLimited) {
+        throttled ??= d.rateLimited;
+        return { ...base, checked: false as const };
+      }
+      return {
+        ...base,
+        checked: true as const,
+        problems: d.problems,
+        device: d.rtcstats
+          ? [d.rtcstats.device.browser, d.rtcstats.device.os]
+              .filter(Boolean)
+              .join(" / ")
+          : undefined,
+        findings: d.findings,
+      };
+    },
+  );
+
+  const checked = rows.filter((r) => r.checked);
+  const notChecked = rows.length - checked.length;
+  // Resume at the first participant not checked, else after this batch.
+  const firstSkipped = rows.findIndex((r) => !r.checked);
+  const resumeAt = offset + (firstSkipped === -1 ? rows.length : firstSkipped);
+
+  return {
+    checked: checked.length,
+    withProblems: checked.filter((r) => r.checked && r.problems).length,
+    ...(notChecked
+      ? {
+          notChecked,
+          note: "Some participants were not checked because the API's diagnostics rate limit was reached. They are listed with checked: false; that says nothing about their call.",
+        }
+      : {}),
+    ...(resumeAt < total ? { nextOffset: resumeAt } : {}),
+    ...(throttled?.retryAfterSeconds !== undefined
+      ? { retryAfterSeconds: throttled.retryAfterSeconds }
+      : {}),
+    results: rows,
+  };
+}
+
+/** The API's page size limit. */
+const PAGE_SIZE = 100;
+/** Stop looking for a name after this many participants. */
+const MAX_SEARCHED = 1000;
+
+/** Participants matching an ID, an external ID or part of a name. */
+async function findParticipants(
+  apiClient: DigitalSambaApiClient,
+  sessionId: string,
+  wanted: string,
+): Promise<{ matches: Participant[]; searched: number; total: number }> {
+  const needle = wanted.trim().toLowerCase();
+  const matches: Participant[] = [];
+  let searched = 0;
+  let total = 0;
+  do {
+    const page = await apiClient.listSessionParticipants(sessionId, {
+      limit: PAGE_SIZE,
+      offset: searched,
+    });
+    const data: Participant[] = Array.isArray(page?.data) ? page.data : [];
+    if (!data.length) break;
+    searched += data.length;
+    total = Number((page as any).total_count ?? searched);
+    matches.push(
+      ...data.filter(
+        (p) =>
+          p.id.toLowerCase() === needle ||
+          p.external_id?.toLowerCase() === needle ||
+          p.name?.toLowerCase().includes(needle),
+      ),
+    );
+  } while (searched < total && searched < MAX_SEARCHED);
+  return { matches, searched, total: Math.max(total, searched) };
+}
+
+const errorText = (error: unknown) =>
+  error instanceof Error ? error.message : String(error);
+
+async function investigateSession(
+  args: any,
+  apiClient: DigitalSambaApiClient,
+): Promise<any> {
+  const offset =
+    Number.isInteger(args.offset) && args.offset > 0 ? args.offset : 0;
+  const wanted =
+    typeof args.participant === "string" ? args.participant.trim() : "";
+
+  // 1. Which session
+  let sessionId: string = args.sessionId;
+  let choice: Record<string, unknown> = {};
+  if (!sessionId) {
+    const recent = await apiClient.listSessions({
+      limit: 6,
+      live: false,
+      ...(args.roomId ? { room_id: args.roomId } : {}),
+    });
+    const [latest, ...others] = Array.isArray(recent?.data) ? recent.data : [];
+    if (!latest) {
+      return text(
+        `No finished sessions found${args.roomId ? ` for room ${args.roomId}` : ""}. If the call is still running, find it with list-live-rooms or list-sessions and pass its sessionId.`,
+      );
+    }
+    sessionId = latest.id;
+    choice = {
+      chosenBecause: `Latest finished session${args.roomId ? " of this room" : " of the team"}. Check with the user that it is the call they mean.`,
+      otherRecentSessions: others.map((s) => ({
+        sessionId: s.id,
+        room: s.description || s.friendly_url || s.room_id,
+        start: s.start_time,
+        end: s.end_time,
+        mostAtOnce: s.participants_max,
+      })),
+    };
+  }
+
+  // 2. The facts and the participants. One failing must not hide the other.
+  const people = async () => {
+    if (wanted) {
+      const found = await findParticipants(apiClient, sessionId, wanted);
+      return {
+        total: found.matches.length,
+        batch: found.matches.slice(offset, offset + SESSION_BATCH_SIZE),
+        recorded: found.total,
+        searched: found.searched,
+      };
+    }
+    const list = await apiClient.listSessionParticipants(sessionId, {
+      limit: SESSION_BATCH_SIZE,
+      offset,
+    });
+    const batch: Participant[] = Array.isArray(list?.data) ? list.data : [];
+    const total = Number((list as any)?.total_count ?? offset + batch.length);
+    return { total, batch, recorded: total, searched: total };
+  };
+  const [stats, roster] = await Promise.allSettled([
+    apiClient.getSessionStatistics(sessionId),
+    people(),
+  ]);
+  if (stats.status === "rejected" && roster.status === "rejected") {
+    throw stats.reason;
+  }
+
+  const notes: string[] = [];
+  const missing: string[] = [];
+
+  let session: Record<string, unknown> = { sessionId };
+  if (stats.status === "fulfilled") {
+    const s = stats.value;
+    const minutes =
+      s.session_start_time && s.session_end_time
+        ? (Date.parse(s.session_end_time) - Date.parse(s.session_start_time)) /
+          60_000
+        : undefined;
+    session = {
+      sessionId,
+      room: s.room_description || s.room_friendly_url || s.room_id,
+      roomId: s.room_id,
+      roomDeleted: s.room_is_deleted,
+      live: s.session_live,
+      start: s.session_start_time,
+      end: s.session_end_time,
+      durationMinutes:
+        minutes === undefined ? undefined : Math.round(minutes * 10) / 10,
+      mostAtOnce: s.max_concurrent_participants ?? undefined,
+      distinctBrowsers: s.active_participants,
+      participationMinutes: s.participation_minutes,
+    };
+    if (s.session_live) {
+      notes.push(
+        "The session is still running. WebRTC stats only exist after it has ended, so call quality cannot be judged yet.",
+      );
+    } else if (s.max_concurrent_participants === 1) {
+      notes.push(
+        "There was never more than one participant in the call at a time, so nobody could hear or see anyone else.",
+      );
+    }
+    if (
+      roster.status === "fulfilled" &&
+      s.active_participants !== undefined &&
+      s.active_participants !== roster.value.recorded
+    ) {
+      notes.push(
+        `The statistics count ${s.active_participants} distinct browser(s) and the participant list has ${roster.value.recorded} record(s). ${
+          roster.value.recorded > s.active_participants
+            ? "Someone who joins again from the same browser adds a record, not a browser."
+            : "They are counted differently, and the data does not say why there are fewer records."
+        }`,
+      );
+    }
+  } else {
+    missing.push(`Session facts: ${errorText(stats.reason)}`);
+  }
+
+  // 3. Each participant's call
+  let participants: Record<string, unknown> | undefined;
+  if (roster.status === "fulfilled") {
+    const { total, batch, recorded, searched } = roster.value;
+    if (wanted && !total) {
+      notes.push(
+        `Nobody matching "${wanted}" among the ${searched} participant record(s) searched. Names can be missing or deleted: call again without participant to see everyone.`,
+      );
+    }
+    participants = {
+      recorded,
+      ...(wanted ? { matching: total } : {}),
+      ...(await checkParticipants(apiClient, batch, offset, total)),
+    };
+  } else {
+    missing.push(`Participants: ${errorText(roster.reason)}`);
+  }
+
+  return text({
+    session,
+    ...choice,
+    ...(notes.length ? { notes } : {}),
+    ...(missing.length ? { missing } : {}),
+    ...(participants ? { participants } : {}),
+  });
+}
+
 export async function executeDiagnosticsTool(
   toolName: string,
   args: any,
@@ -255,64 +539,19 @@ export async function executeDiagnosticsTool(
         const total =
           (list as any)?.total_count ?? offset + participants.length;
 
-        // Once the throttle answers 429, every further request in this call
-        // would too: stop asking and hand back where to resume.
-        let throttled: { retryAfterSeconds?: number } | undefined;
-        const rows = await mapLimited(
-          participants,
-          SESSION_CONCURRENCY,
-          async (p) => {
-            const base = {
-              participantId: p.id,
-              name: p.name,
-              role: p.role,
-              joined: p.join_time,
-              left: p.leave_time,
-            };
-            if (throttled) return { ...base, checked: false as const };
-            const d = await diagnoseParticipant(apiClient, p.id);
-            if (d.rateLimited) {
-              throttled ??= d.rateLimited;
-              return { ...base, checked: false as const };
-            }
-            return {
-              ...base,
-              checked: true as const,
-              problems: d.problems,
-              device: d.rtcstats
-                ? [d.rtcstats.device.browser, d.rtcstats.device.os]
-                    .filter(Boolean)
-                    .join(" / ")
-                : undefined,
-              findings: d.findings,
-            };
-          },
-        );
-
-        const checked = rows.filter((r) => r.checked);
-        const notChecked = rows.length - checked.length;
-        // Resume at the first participant not checked, else after this batch.
-        const firstSkipped = rows.findIndex((r) => !r.checked);
-        const resumeAt =
-          offset + (firstSkipped === -1 ? rows.length : firstSkipped);
-
         return text({
           sessionId: args.sessionId,
           totalParticipants: total,
-          checked: checked.length,
-          withProblems: checked.filter((r) => r.checked && r.problems).length,
-          ...(notChecked
-            ? {
-                notChecked,
-                note: "Some participants were not checked because the API's diagnostics rate limit was reached. They are listed with checked: false; that says nothing about their call.",
-              }
-            : {}),
-          ...(resumeAt < total ? { nextOffset: resumeAt } : {}),
-          ...(throttled?.retryAfterSeconds !== undefined
-            ? { retryAfterSeconds: throttled.retryAfterSeconds }
-            : {}),
-          results: rows,
+          ...(await checkParticipants(apiClient, participants, offset, total)),
         });
+      }
+
+      case "investigate-session": {
+        logger.info("Investigating session", {
+          sessionId: args.sessionId,
+          roomId: args.roomId,
+        });
+        return await investigateSession(args, apiClient);
       }
 
       default:

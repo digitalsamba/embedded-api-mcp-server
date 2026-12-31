@@ -4,7 +4,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with th
 
 ## Project Overview
 
-Digital Samba Embedded API MCP Server - a Model Context Protocol server for Digital Samba's Embedded API, providing 172 tools and 41 resources for complete control over video conferencing features.
+Digital Samba Embedded API MCP Server - a Model Context Protocol server for Digital Samba's Embedded API, providing 173 tools and 41 resources for complete control over video conferencing features.
 
 **This is primarily a hosted remote MCP server** (production: https://mcp.digitalsamba.com, dev: https://mcp-dev.digitalsamba.com) that Digital Samba customers connect to from Claude Desktop or other MCP clients via OAuth. The npm package (`@digitalsamba/embedded-api-mcp-server`) is the legacy stdio distribution and is slated for deprecation.
 
@@ -80,7 +80,7 @@ src/
 │   └── http.ts           # Streamable HTTP transport + OAuth endpoints
 ├── types/                # TypeScript type definitions
 ├── resources/            # Read-only MCP resources (41)
-└── tools/                # MCP tools (172)
+└── tools/                # MCP tools (173)
     ├── room-management/       # 13 tools
     ├── session-management/    # 11 tools
     ├── recording-tools-adapter.ts  # 13 tools (the live implementation)
@@ -94,7 +94,7 @@ src/
     ├── webhook-management/    # 6 tools
     ├── account-management/    # 5 tools (alert recipients, system check results)
     ├── export-tools/          # 9 tools
-    ├── diagnostics-tools/     # 2 tools (participant/session call diagnostics)
+    ├── diagnostics-tools/     # 3 tools (participant/session call diagnostics, investigate-session)
     └── ban-management/        # 3 tools (participant bans)
 ```
 
@@ -105,7 +105,7 @@ Implementation notes:
 
 ## MCP Implementation
 
-- 172 tools (actions) and 41 resources (read-only, `digitalsamba://` URIs)
+- 173 tools (actions) and 41 resources (read-only, `digitalsamba://` URIs)
 - Because many MCP clients don't expose resources, most resources have "reader tool" equivalents (`list-rooms`, `get-recordings`, etc.). Keep both in sync when adding functionality
 - Room settings live in `src/tools/room-management/room-settings.ts`; `tests/unit/room-settings.test.ts` fails when the stored spec has a setting the room tools do not declare
 - Tool groups (`TOOL_GROUPS` in `src/tool-access.ts`) are in customers' URLs: never rename or remove one. A new tool module needs a group there and in `toolRegistry` (`src/server.ts`), and a new resource prefix needs a line in `resourceGroup`. Read-only mode trusts `readOnlyHint`, so a wrong annotation is a bug
