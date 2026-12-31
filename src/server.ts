@@ -21,6 +21,14 @@ import { getApiKeyFromRequest } from "./auth.js";
 import logger from "./logger.js";
 import { setUserAgentVersion } from "./user-agent.js";
 import {
+  accessDeniedMessage,
+  FULL_ACCESS,
+  groupAllowed,
+  TOOL_GROUPS,
+  ToolAccess,
+  ToolGroup,
+} from "./tool-access.js";
+import {
   clientLabel,
   callerId,
   logToolCall,
@@ -200,6 +208,8 @@ export interface ServerConfig {
   apiKey?: string;
   /** Base URL for Digital Samba API */
   apiUrl?: string;
+  /** Limits on tools and resources (default: everything) */
+  access?: ToolAccess;
 }
 
 /**
@@ -225,24 +235,94 @@ function asResourceContents(
   };
 }
 
-function listAllTools(): any[] {
-  return [
-    ...registerRoomTools(),
-    ...registerSessionTools(),
-    ...registerRecordingTools(),
-    ...registerAnalyticsTools(),
-    ...registerAccountTools(),
-    ...registerLiveSessionTools(),
-    ...registerCommunicationTools(),
-    ...registerPollTools(),
-    ...registerQuizTools(),
-    ...registerLibraryTools(),
-    ...registerRoleTools(),
-    ...registerWebhookTools(),
-    ...registerExportTools(),
-    ...registerDiagnosticsTools(),
-    ...registerBanTools(),
-  ];
+/** Every tool group with the module that registers its tools. */
+const toolRegistry: Record<ToolGroup, () => any[]> = {
+  rooms: registerRoomTools,
+  sessions: registerSessionTools,
+  recordings: registerRecordingTools,
+  analytics: registerAnalyticsTools,
+  account: registerAccountTools,
+  live: registerLiveSessionTools,
+  communication: registerCommunicationTools,
+  polls: registerPollTools,
+  quizzes: registerQuizTools,
+  library: registerLibraryTools,
+  roles: registerRoleTools,
+  webhooks: registerWebhookTools,
+  exports: registerExportTools,
+  diagnostics: registerDiagnosticsTools,
+  bans: registerBanTools,
+};
+
+function listAllTools(access: ToolAccess = FULL_ACCESS): any[] {
+  return TOOL_GROUPS.filter((group) => groupAllowed(access, group))
+    .flatMap((group) => toolRegistry[group]())
+    .filter((tool) => !access.readOnly || tool.annotations?.readOnlyHint);
+}
+
+let toolIndex: Map<string, { group: ToolGroup; readOnly: boolean }> | null =
+  null;
+
+/**
+ * Hiding a tool from the list is not enough: clients cache lists, and a model
+ * can call a name it saw elsewhere.
+ *
+ * @returns an error message if the connection may not use the tool, or null
+ */
+function toolDenied(toolName: string, access: ToolAccess): string | null {
+  toolIndex ??= new Map(
+    TOOL_GROUPS.flatMap((group) =>
+      toolRegistry[group]().map(
+        (t) =>
+          [
+            t.name,
+            { group, readOnly: t.annotations?.readOnlyHint === true },
+          ] as const,
+      ),
+    ),
+  );
+  const tool = toolIndex.get(toolName);
+  if (!tool) {
+    // The dispatcher matches on parts of names, so an unlisted name could
+    // still reach a module. A limited connection gets listed tools only.
+    return access.readOnly || access.groups
+      ? `Unknown tool: ${toolName}`
+      : null;
+  }
+  if (groupAllowed(access, tool.group) && (tool.readOnly || !access.readOnly)) {
+    return null;
+  }
+  return accessDeniedMessage(toolName, access, tool.group);
+}
+
+/**
+ * The group a resource URI belongs to, or null if nothing serves it.
+ *
+ * Room-scoped collections are owned by the session, recording and ban modules.
+ * They must be matched before the generic rooms prefix, which would otherwise
+ * answer them with the room object itself.
+ */
+function resourceGroup(uri: string): ToolGroup | null {
+  if (uri === "digitalsamba://bans" || ROOM_BANS_URI.test(uri)) return "bans";
+  if (/^digitalsamba:\/\/rooms\/[^/]+\/sessions$/.test(uri)) return "sessions";
+  if (/^digitalsamba:\/\/rooms\/[^/]+\/recordings$/.test(uri)) {
+    return "recordings";
+  }
+  if (uri.startsWith("digitalsamba://rooms")) return "rooms";
+  if (uri.startsWith("digitalsamba://sessions")) return "sessions";
+  if (uri.startsWith("digitalsamba://recordings")) return "recordings";
+  if (uri.startsWith("digitalsamba://analytics")) return "analytics";
+  if (uri.startsWith("digitalsamba://exports")) return "exports";
+  // The library resources are advertised as digitalsamba://libraries...;
+  // "content" was the only prefix routed, so none of them could be read.
+  // It stays as an alias.
+  if (
+    uri.startsWith("digitalsamba://libraries") ||
+    uri.startsWith("digitalsamba://content")
+  ) {
+    return "library";
+  }
+  return null;
 }
 
 let requiredByTool: Map<string, string[]> | null = null;
@@ -302,6 +382,7 @@ export function missingRequiredArguments(
  */
 export function createServer(config: ServerConfig = {}): Server {
   setUserAgentVersion(VERSION);
+  const access = config.access ?? FULL_ACCESS;
   const server = new Server(
     {
       name: "digital-samba",
@@ -342,7 +423,10 @@ export function createServer(config: ServerConfig = {}): Server {
         ...registerExportResources(),
         ...registerContentResources(),
         ...registerBanResources(),
-      ],
+      ].filter((resource) => {
+        const group = resourceGroup(resource.uri);
+        return group !== null && groupAllowed(access, group);
+      }),
     };
   });
 
@@ -360,42 +444,38 @@ export function createServer(config: ServerConfig = {}): Server {
 
     logger.debug(`Reading resource: ${uri}`);
 
-    // Room-scoped collections are owned by the session and recording modules.
-    // They must be matched before the generic rooms prefix, which would
-    // otherwise answer them with the room object itself.
-    if (uri === "digitalsamba://bans" || ROOM_BANS_URI.test(uri)) {
-      return handleBanResource(uri, client);
-    } else if (/^digitalsamba:\/\/rooms\/[^/]+\/sessions$/.test(uri)) {
-      return handleSessionResource(uri, {}, request, { apiUrl });
-    } else if (/^digitalsamba:\/\/rooms\/[^/]+\/recordings$/.test(uri)) {
-      return handleRecordingResource(uri, client);
-    } else if (uri.startsWith("digitalsamba://rooms")) {
-      return handleRoomResource(uri, {}, request, { apiUrl });
-    } else if (uri.startsWith("digitalsamba://sessions")) {
-      return handleSessionResource(uri, {}, request, { apiUrl });
-    } else if (uri.startsWith("digitalsamba://recordings")) {
-      return handleRecordingResource(uri, client);
-    } else if (uri.startsWith("digitalsamba://analytics")) {
-      return handleAnalyticsResource(uri, client);
-    } else if (uri.startsWith("digitalsamba://exports")) {
-      const exportResources = new ExportResources(client);
-      return asResourceContents(
-        uri,
-        "text/plain",
-        await exportResources.handleResourceRequest(uri),
+    // Resources are all reads, so only the group matters here
+    const group = resourceGroup(uri);
+    if (group && !groupAllowed(access, group)) {
+      throw new McpError(
+        ErrorCode.InvalidRequest,
+        accessDeniedMessage(uri, access, group),
       );
-    } else if (
-      // The library resources are advertised as digitalsamba://libraries...;
-      // "content" was the only prefix routed, so none of them could be read.
-      // It stays as an alias.
-      uri.startsWith("digitalsamba://libraries") ||
-      uri.startsWith("digitalsamba://content")
-    ) {
-      return asResourceContents(
-        uri,
-        "application/json",
-        await handleContentResource(uri, client),
-      );
+    }
+
+    switch (group) {
+      case "bans":
+        return handleBanResource(uri, client);
+      case "sessions":
+        return handleSessionResource(uri, {}, request, { apiUrl });
+      case "recordings":
+        return handleRecordingResource(uri, client);
+      case "rooms":
+        return handleRoomResource(uri, {}, request, { apiUrl });
+      case "analytics":
+        return handleAnalyticsResource(uri, client);
+      case "exports":
+        return asResourceContents(
+          uri,
+          "text/plain",
+          await new ExportResources(client).handleResourceRequest(uri),
+        );
+      case "library":
+        return asResourceContents(
+          uri,
+          "application/json",
+          await handleContentResource(uri, client),
+        );
     }
 
     throw new McpError(
@@ -406,7 +486,7 @@ export function createServer(config: ServerConfig = {}): Server {
 
   // Register tool handlers
   server.setRequestHandler(ListToolsRequestSchema, async () => {
-    const allTools = listAllTools();
+    const allTools = listAllTools(access);
 
     logger.debug(`ListToolsRequest: Registered ${allTools.length} total tools`);
 
@@ -431,6 +511,11 @@ export function createServer(config: ServerConfig = {}): Server {
     const { name, arguments: args } = request.params;
 
     logger.debug(`Executing tool: ${name}`);
+
+    const denied = toolDenied(name, access);
+    if (denied) {
+      throw new McpError(ErrorCode.InvalidRequest, denied);
+    }
 
     const missing = missingRequiredArguments(name, args);
     if (missing) {

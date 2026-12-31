@@ -39,6 +39,11 @@ import { getStoreStatus } from "../session-store.js";
 import { healthProblems } from "../health.js";
 import { callerId, clientLabel, logSessionStart } from "../usage-log.js";
 import {
+  parseToolAccess,
+  ToolAccess,
+  ToolAccessError,
+} from "../tool-access.js";
+import {
   loadOAuthConfig,
   getAuthorizationServerMetadata,
   getAccessTokenFromSession,
@@ -524,6 +529,22 @@ export async function startHttpServer(
         // New session initialization
         logger.info("Initializing new MCP session");
 
+        // Fixed for the life of the session, like the rest of its config
+        let access: ToolAccess;
+        try {
+          access = parseToolAccess(
+            new URL(req.originalUrl, "http://localhost").searchParams,
+          );
+        } catch (error) {
+          if (!(error instanceof ToolAccessError)) throw error;
+          res.status(400).json({
+            jsonrpc: "2.0",
+            error: { code: -32602, message: error.message },
+            id: (req.body as { id?: unknown }).id ?? null,
+          });
+          return;
+        }
+
         if (!(await transports.makeRoom())) {
           res.setHeader("Retry-After", "30");
           res.status(503).json({
@@ -552,6 +573,8 @@ export async function startHttpServer(
                   : "key",
               caller: callerId(key),
               client: clientLabel(req.body?.params?.clientInfo),
+              ...(access.readOnly && { read_only: true as const }),
+              ...(access.groups && { groups: access.groups }),
             });
           },
           onsessionclosed: (id) => {
@@ -583,6 +606,7 @@ export async function startHttpServer(
         const server = createServer({
           apiKey,
           apiUrl,
+          access,
         });
 
         await server.connect(transport);

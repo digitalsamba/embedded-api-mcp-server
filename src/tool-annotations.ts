@@ -61,8 +61,10 @@ export function getToolAnnotations(
     return annotations;
   }
 
-  // Read-only operations (list, get, export)
+  // Read-only operations (list, get, export, and two library lookups)
   if (
+    toolName === "search-libraries" ||
+    toolName === "verify-library-id" ||
     toolName.startsWith("list-") ||
     toolName.startsWith("get-") ||
     toolName.startsWith("export-")
