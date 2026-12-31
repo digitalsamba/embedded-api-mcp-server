@@ -31,6 +31,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - The setup commands on the server's start page show that server's own address.
   The dev server's page used to give out the production one.
+- `create-room` and `update-room` list settings the API accepted but did not
+  store, such as `html_title` on a plan without white labelling. They used to
+  report plain success.
 - On/off settings sent as `1` or `"true"` are now converted for every
   `*_enabled` setting. Only a fixed list was covered.
 - The CLI no longer overrides `DIGITAL_SAMBA_API_URL` with production when
