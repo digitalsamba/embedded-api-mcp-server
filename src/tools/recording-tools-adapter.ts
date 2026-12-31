@@ -46,7 +46,7 @@ export function registerRecordingTools(): Tool[] {
     {
       name: "get-recordings",
       description:
-        '[Recording Management - TOOL] Filter and search recordings with specific criteria. Use when users need to: "filter recordings by room", "search recordings", "find recordings from date", "get recordings with limit". NOT for simply listing all recordings - use digitalsamba://recordings resource instead. NOT for listing rooms. Returns filtered recording results.',
+        '[Recording Management] List recordings, all of them or only those of one room. Use when users say: "show recordings", "list recordings", "recordings of this room", "find a recording". There is no date filter: read the dates in the results. Returns a paginated list.',
       annotations: getToolAnnotations("get-recordings", "Get Recordings"),
       inputSchema: {
         type: "object",

@@ -105,7 +105,7 @@ export function registerAnalyticsTools(): Tool[] {
     {
       name: "get-usage-statistics",
       description:
-        '[Analytics - TOOL] Get filtered platform usage statistics with specific date ranges and periods. Use when users need: "analytics for specific dates", "weekly/monthly analytics", "analytics for last week", "analytics between dates". For simple "show analytics" use digitalsamba://analytics/team resource instead. Returns sessions, participants, minutes filtered by your criteria.',
+        '[Analytics] Get the team\'s usage statistics (sessions, participants, minutes), optionally for a date range or period. Same data as get-usage-analytics, so call only one of them. Use when users need: "analytics for specific dates", "weekly/monthly analytics", "analytics for last week", "analytics between dates". Returns sessions, participants, minutes filtered by your criteria.',
       annotations: getToolAnnotations(
         "get-usage-statistics",
         "Get Usage Statistics",
@@ -136,7 +136,7 @@ export function registerAnalyticsTools(): Tool[] {
     {
       name: "get-usage-analytics",
       description:
-        '[Analytics - TOOL] Get platform usage statistics and growth trends. Use when users say: "usage trends", "platform growth", "total meeting minutes", "usage statistics", "growth metrics". This TOOL provides the same data as digitalsamba://analytics/usage resource. Supports date filters and period grouping. Returns total sessions, participants, minutes, and growth rates.',
+        '[Analytics] Get the team\'s usage statistics (sessions, participants, minutes), optionally for a date range or period. Same data as get-usage-statistics, so call only one of them. Use when users say: "usage trends", "platform growth", "total meeting minutes", "usage statistics", "growth metrics". This TOOL provides the same data as digitalsamba://analytics/usage resource. To see a trend, call it once per period and compare.',
       annotations: getToolAnnotations(
         "get-usage-analytics",
         "Get Usage Analytics",
@@ -165,7 +165,7 @@ export function registerAnalyticsTools(): Tool[] {
     {
       name: "get-live-analytics",
       description:
-        '[Analytics - TOOL] Get real-time analytics for all active sessions. Use when users say: "live session data", "current activity", "real-time analytics", "active sessions", "live meeting stats". This TOOL provides the same data as digitalsamba://analytics/live resource. Returns current active sessions and participant counts.',
+        '[Analytics] Get real-time analytics for all active sessions. Use when users say: "live session data", "current activity", "real-time analytics", "active sessions", "live meeting stats". This TOOL provides the same data as digitalsamba://analytics/live resource. Returns current active sessions and participant counts.',
       annotations: getToolAnnotations(
         "get-live-analytics",
         "Get Live Analytics",
@@ -183,7 +183,7 @@ export function registerAnalyticsTools(): Tool[] {
     {
       name: "get-live-room-analytics",
       description:
-        '[Analytics - TOOL] Get real-time analytics for a specific room. Use when users say: "live room analytics", "current room activity", "real-time room data", "active room session", "live room stats". Requires roomId. This TOOL provides the same data as digitalsamba://analytics/live/{roomId} resource. Returns current session status and participant activity for that room.',
+        '[Analytics] Get real-time analytics for a specific room. Use when users say: "live room analytics", "current room activity", "real-time room data", "active room session", "live room stats". Requires roomId. This TOOL provides the same data as digitalsamba://analytics/live/{roomId} resource. Returns current session status and participant activity for that room.',
       annotations: getToolAnnotations(
         "get-live-room-analytics",
         "Get Live Room Analytics",
@@ -202,7 +202,7 @@ export function registerAnalyticsTools(): Tool[] {
     {
       name: "get-session-analytics",
       description:
-        '[Analytics - TOOL] Get detailed analytics for a specific session. Use when users say: "session analytics", "meeting analytics", "session performance data", "session metrics", "meeting statistics". Requires sessionId. This TOOL provides the same data as digitalsamba://analytics/sessions/{sessionId} resource. Returns comprehensive session analytics including participant engagement and activity patterns.',
+        '[Analytics] Get usage statistics for a session. Same data as get-session-details, so call only one of them. Use when users say: "session analytics", "meeting analytics", "session performance data", "session metrics", "meeting statistics". Requires sessionId. This TOOL provides the same data as digitalsamba://analytics/sessions/{sessionId} resource.',
       annotations: getToolAnnotations(
         "get-session-analytics",
         "Get Session Analytics",
@@ -221,7 +221,7 @@ export function registerAnalyticsTools(): Tool[] {
     {
       name: "get-participant-analytics",
       description:
-        '[Analytics - TOOL] Get analytics for a specific participant across sessions. Use when users say: "user analytics", "participant history", "individual user stats", "participant metrics", "user engagement data". Requires participantId. This TOOL provides the same data as digitalsamba://analytics/participants/{participantId} resource. Returns participant activity across all sessions they joined.',
+        '[Analytics] Get analytics for a specific participant across sessions. Use when users say: "user analytics", "participant history", "individual user stats", "participant metrics", "user engagement data". Requires participantId. This TOOL provides the same data as digitalsamba://analytics/participants/{participantId} resource. Returns participant activity across all sessions they joined.',
       annotations: getToolAnnotations(
         "get-participant-analytics",
         "Get Participant Analytics",
@@ -240,7 +240,7 @@ export function registerAnalyticsTools(): Tool[] {
     {
       name: "get-plan-usage",
       description:
-        '[Analytics - TOOL] Get the participation minutes used in the current billing period against the plan\'s included minutes. Use when users say: "how many minutes have we used", "are we near our limit", "plan usage", "minutes left this month", "usage vs quota". Returns minutes used, the plan limit, the percentage used and the billing period dates. Limit and percentage are null on a plan with no minutes limit. This is the figure the usage alert emails are based on.',
+        '[Analytics] Get the participation minutes used in the current billing period against the plan\'s included minutes. Use when users say: "how many minutes have we used", "are we near our limit", "plan usage", "minutes left this month", "usage vs quota". Returns minutes used, the plan limit, the percentage used and the billing period dates. Limit and percentage are null on a plan with no minutes limit. This is the figure the usage alert emails are based on.',
       annotations: getToolAnnotations("get-plan-usage", "Get Plan Usage"),
       inputSchema: {
         type: "object",
@@ -250,7 +250,7 @@ export function registerAnalyticsTools(): Tool[] {
     {
       name: "get-current-period-statistics",
       description:
-        '[Analytics - TOOL] Get a snapshot of the current billing period: live sessions, live participants and active recorders right now, plus the period\'s participation, recorded, transcription and stored recording minutes, summaries and concurrency peaks. Use when users say: "how are we doing this billing period", "current period stats", "what is happening right now and this month". For the full metric set over the billing period use get-usage-statistics with currentPeriod.',
+        '[Analytics] Get a snapshot of the current billing period: live sessions, live participants and active recorders right now, plus the period\'s participation, recorded, transcription and stored recording minutes, summaries and concurrency peaks. Use when users say: "how are we doing this billing period", "current period stats", "what is happening right now and this month". For the full metric set over the billing period use get-usage-statistics with currentPeriod.',
       annotations: getToolAnnotations(
         "get-current-period-statistics",
         "Get Current Period Statistics",
@@ -263,7 +263,7 @@ export function registerAnalyticsTools(): Tool[] {
     {
       name: "get-usage-by-tag",
       description:
-        '[Analytics - TOOL] Get usage totals per room tag: rooms that held a session, participants, and participation, recorded, transcription and E2EE minutes. Use when users say: "usage per client", "usage by tag", "bill each customer", "multi-tenant usage report". Every tag of the team is listed, with zeroes when unused. Untagged rooms report under "common", and a room with several tags counts in full under each, so the tags can add up to more than the team total. Without dates it covers all time.',
+        '[Analytics] Get usage totals per room tag: rooms that held a session, participants, and participation, recorded, transcription and E2EE minutes. Use when users say: "usage per client", "usage by tag", "bill each customer", "multi-tenant usage report". Every tag of the team is listed, with zeroes when unused. Untagged rooms report under "common", and a room with several tags counts in full under each, so the tags can add up to more than the team total. Without dates it covers all time.',
       annotations: getToolAnnotations("get-usage-by-tag", "Get Usage by Tag"),
       inputSchema: {
         type: "object",
@@ -288,7 +288,7 @@ export function registerAnalyticsTools(): Tool[] {
     {
       name: "list-started-sessions",
       description:
-        '[Analytics - TOOL] Count how many sessions each browser started (was the first to join), most first. Use when users say: "who starts the most meetings", "returning hosts", "how many sessions did each device start". Browsers are identified by browser_id, an anonymous per-browser UUID, not a user or participant ID. Paginated: returns total_count (distinct browsers) and data.',
+        '[Analytics] Count how many sessions each browser started (was the first to join), most first. Use when users say: "who starts the most meetings", "returning hosts", "how many sessions did each device start". Browsers are identified by browser_id, an anonymous per-browser UUID, not a user or participant ID. Paginated: returns total_count (distinct browsers) and data.',
       annotations: getToolAnnotations(
         "list-started-sessions",
         "List Started Sessions",

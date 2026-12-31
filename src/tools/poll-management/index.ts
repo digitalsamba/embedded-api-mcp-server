@@ -265,7 +265,7 @@ export function registerPollTools(): ToolDefinition[] {
     {
       name: "list-polls",
       description:
-        '[Poll Management - TOOL] List all polls in a room. Use when users say: "list polls", "show polls", "what polls exist", "get room polls", "show surveys". Requires room_id. Returns each poll with its ID, question, type and options.',
+        '[Poll Management] List all polls in a room. Use when users say: "list polls", "show polls", "what polls exist", "get room polls", "show surveys". Requires room_id. Returns each poll with its ID, question, type and options.',
       annotations: getToolAnnotations("list-polls", "List Polls"),
       inputSchema: {
         type: "object",

@@ -48,7 +48,7 @@ export function registerDiagnosticsTools(): Tool[] {
     {
       name: "get-participant-diagnostics",
       description:
-        '[Diagnostics - TOOL] Diagnose one participant\'s call problems from their client logs and WebRTC stats. Use when users say: "couldn\'t hear", "no audio", "camera not working", "video froze", "couldn\'t connect", "bad quality", "why did they drop", "troubleshoot participant". Requires participantId (from list-session-participants). Returns findings in plain language (camera/microphone permission errors, never connected, TURN relay / UDP blocked, poor sending or receiving quality with time spent bad, CPU vs bandwidth limits, freezes, page asleep) plus the detail behind them. WebRTC stats exist only after the participant has left and are kept for 30 days.',
+        '[Diagnostics] Diagnose one participant\'s call problems from their client logs and WebRTC stats. Use when users say: "couldn\'t hear", "no audio", "camera not working", "video froze", "couldn\'t connect", "bad quality", "why did they drop", "troubleshoot participant". Requires participantId (from list-session-participants). Returns findings in plain language (camera/microphone permission errors, never connected, TURN relay / UDP blocked, poor sending or receiving quality with time spent bad, CPU vs bandwidth limits, freezes, page asleep) plus the detail behind them. WebRTC stats exist only after the participant has left and are kept for 30 days.',
       annotations: getToolAnnotations(
         "get-participant-diagnostics",
         "Get Participant Diagnostics",
@@ -71,7 +71,7 @@ export function registerDiagnosticsTools(): Tool[] {
     },
     {
       name: "get-session-diagnostics",
-      description: `[Diagnostics - TOOL] Diagnose call problems for every participant of a session. Use when users say: "what went wrong in this session", "who had problems in the meeting", "session quality issues", "troubleshoot session". Requires sessionId. Returns per participant the main findings from their client logs and WebRTC stats; follow up on one participant with get-participant-diagnostics. Checks ${SESSION_BATCH_SIZE} participants per call because the diagnostics endpoints are rate limited; when nextOffset is returned, call again with that offset (after retryAfterSeconds, if given) for the rest.`,
+      description: `[Diagnostics] Diagnose call problems for every participant of a session. Use when users say: "what went wrong in this session", "who had problems in the meeting", "session quality issues", "troubleshoot session". Requires sessionId. Returns per participant the main findings from their client logs and WebRTC stats; follow up on one participant with get-participant-diagnostics. Checks ${SESSION_BATCH_SIZE} participants per call because the diagnostics endpoints are rate limited; when nextOffset is returned, call again with that offset (after retryAfterSeconds, if given) for the rest.`,
       annotations: getToolAnnotations(
         "get-session-diagnostics",
         "Get Session Diagnostics",

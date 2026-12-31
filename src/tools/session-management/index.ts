@@ -163,7 +163,7 @@ export function registerSessionTools(): Tool[] {
     {
       name: "get-session-statistics",
       description:
-        '[Session Management] Get detailed usage statistics and metrics for a session. Use when users say: "show session statistics", "get meeting metrics", "session analytics", "participant statistics", "session usage data". Requires sessionId. Returns participant count, duration, activity metrics.',
+        '[Session Management] Get usage statistics for a session, optionally only selected metrics. Same data as get-session-details, so call only one of them. Use when users say: "show session statistics", "get meeting metrics", "session analytics", "participant statistics", "session usage data". Requires sessionId. Returns participant count, duration, activity metrics.',
       annotations: getToolAnnotations(
         "get-session-statistics",
         "Get Session Statistics",
@@ -187,7 +187,7 @@ export function registerSessionTools(): Tool[] {
     {
       name: "list-sessions",
       description:
-        '[Session Management - TOOL] List all sessions across all rooms. Use when users say: "show all sessions", "list meetings", "session history", "all past meetings", "meeting directory". This TOOL provides the same data as the digitalsamba://sessions resource. Returns paginated list of session objects with room info, start/end times, and participant counts.',
+        '[Session Management] List all sessions across all rooms. Use when users say: "show all sessions", "list meetings", "session history", "all past meetings", "meeting directory". This TOOL provides the same data as the digitalsamba://sessions resource. Returns paginated list of session objects with room info, start/end times, and participant counts.',
       annotations: getToolAnnotations("list-sessions", "List All Sessions"),
       inputSchema: {
         type: "object",
@@ -214,7 +214,7 @@ export function registerSessionTools(): Tool[] {
     {
       name: "get-session-details",
       description:
-        '[Session Management - TOOL] Get comprehensive details for a specific session. Use when users say: "session details", "session statistics", "what happened in session", "session report", "session overview". Requires sessionId. This TOOL provides the same data as digitalsamba://sessions/{sessionId} resource. Returns detailed session data with duration, participants, and activity.',
+        '[Session Management] Get comprehensive details for a specific session. Use when users say: "session details", "session statistics", "what happened in session", "session report", "session overview". Requires sessionId. This TOOL provides the same data as digitalsamba://sessions/{sessionId} resource. Returns detailed session data with duration, participants, and activity.',
       annotations: getToolAnnotations(
         "get-session-details",
         "Get Session Details",
@@ -233,7 +233,7 @@ export function registerSessionTools(): Tool[] {
     {
       name: "list-session-participants",
       description:
-        '[Session Management - TOOL] List all participants in a session. Use when users say: "who attended session", "session attendees", "participant list", "meeting participants", "session roster". Requires sessionId. This TOOL provides the same data as digitalsamba://sessions/{sessionId}/participants resource. Returns participant details with join/leave times and roles.',
+        '[Session Management] List all participants in a session. Use when users say: "who attended session", "session attendees", "participant list", "meeting participants", "session roster". Requires sessionId. This TOOL provides the same data as digitalsamba://sessions/{sessionId}/participants resource. Returns participant details with join/leave times and roles.',
       annotations: getToolAnnotations(
         "list-session-participants",
         "List Session Participants",
@@ -252,7 +252,7 @@ export function registerSessionTools(): Tool[] {
     {
       name: "get-session-statistics-details",
       description:
-        '[Session Management - TOOL] Get detailed usage statistics for a session. Use when users say: "session metrics details", "detailed session analytics", "comprehensive participant statistics", "full meeting usage data", "complete session performance". Requires sessionId. This TOOL provides the same data as digitalsamba://sessions/{sessionId}/statistics resource. Returns participant count, duration, activity metrics.',
+        '[Session Management] Get usage statistics for a session. Same data as get-session-details, so call only one of them. Use when users say: "session metrics details", "detailed session analytics", "comprehensive participant statistics", "full meeting usage data", "complete session performance". Requires sessionId. This TOOL provides the same data as digitalsamba://sessions/{sessionId}/statistics resource. Returns participant count, duration, activity metrics.',
       annotations: getToolAnnotations(
         "get-session-statistics-details",
         "Get Session Statistics Details",
@@ -271,7 +271,7 @@ export function registerSessionTools(): Tool[] {
     {
       name: "list-room-sessions",
       description:
-        '[Session Management - TOOL] List all sessions for a specific room. Use when users say: "room meeting history", "sessions in room", "room session list", "meetings for this room", "room activity history". Requires roomId. This TOOL provides the same data as digitalsamba://rooms/{roomId}/sessions resource. Returns chronological list of sessions in that room.',
+        '[Session Management] List the sessions of a room. For date filters or sort order use get-all-room-sessions. Use when users say: "room meeting history", "sessions in room", "room session list", "meetings for this room", "room activity history". Requires roomId. This TOOL provides the same data as digitalsamba://rooms/{roomId}/sessions resource. Returns chronological list of sessions in that room.',
       annotations: getToolAnnotations(
         "list-room-sessions",
         "List Room Sessions",

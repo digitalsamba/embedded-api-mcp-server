@@ -19,6 +19,7 @@ import {
 import { DigitalSambaApiClient } from "./digital-samba-api.js";
 import { getApiKeyFromRequest } from "./auth.js";
 import logger from "./logger.js";
+import { buildServerInstructions } from "./server-instructions.js";
 import { setUserAgentVersion } from "./user-agent.js";
 import {
   accessDeniedMessage,
@@ -393,6 +394,10 @@ export function createServer(config: ServerConfig = {}): Server {
         resources: {},
         tools: {},
       },
+      instructions: buildServerInstructions(
+        new Set(listAllTools(access).map((tool) => tool.name)),
+        access,
+      ),
     },
   );
 

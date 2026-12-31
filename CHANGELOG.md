@@ -7,6 +7,28 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+
+- The server sends `instructions` when a client connects. Clients that load
+  tools on demand use them to decide when to look for ours. They name only the
+  tools the connection has, and say so when it is read-only or limited to some
+  groups (#118).
+
+### Changed
+
+- Tool descriptions: tools that return the same data now say so
+  (`get-session-details`, `get-session-statistics`,
+  `get-session-statistics-details` and `get-session-analytics`;
+  `get-usage-statistics` and `get-usage-analytics`), and the `- TOOL` label is
+  gone (#118).
+
+### Fixed
+
+- `get-recordings` no longer claims to filter by date, and
+  `get-usage-analytics` no longer claims to return growth rates. Neither they
+  nor `get-usage-statistics` send the assistant to a resource, which many
+  clients cannot read (#118).
+
 ## [1.9.0] - 2026-12-31
 
 Choose in the server URL what an assistant may use: read-only mode and tool
