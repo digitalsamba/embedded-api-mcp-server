@@ -7,6 +7,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [1.9.0] - 2026-12-31
+
+Choose in the server URL what an assistant may use: read-only mode and tool
+groups. The room tools now cover every setting in the API. No tools added or
+removed, and connections without parameters keep every tool.
+
 ### Added
 
 - A connection can be limited with parameters on the server URL:
