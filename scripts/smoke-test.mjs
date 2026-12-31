@@ -30,7 +30,7 @@ import { Client } from "@modelcontextprotocol/sdk/client/index.js";
 import { StdioClientTransport } from "@modelcontextprotocol/sdk/client/stdio.js";
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), "..");
-const EXPECTED_TOOL_COUNT = 172;
+const EXPECTED_TOOL_COUNT = 173;
 
 // .env.local first (local dev secrets), then .env. Neither overrides a value
 // already exported in the environment.
@@ -1040,6 +1040,21 @@ async function run() {
       "no session on the account",
     );
   } else {
+    await check(
+      "investigate-session reads the session in one call",
+      async () => {
+        const body = parseJson(
+          await call("investigate-session", { sessionId }),
+        );
+        must(
+          body?.session?.sessionId === sessionId,
+          "not the session asked for",
+        );
+        must(!body.missing, `parts missing: ${body.missing}`);
+        must(Array.isArray(body.participants?.results), "no participants");
+        return `${body.participants.results.length} participant(s)`;
+      },
+    );
     await check(
       "get-session-details is the session, not the AI summary",
       async () => {
