@@ -40,6 +40,7 @@ import { healthProblems } from "../health.js";
 import { callerId, clientLabel, logSessionStart } from "../usage-log.js";
 import {
   parseToolAccess,
+  TOOL_GROUPS,
   ToolAccess,
   ToolAccessError,
 } from "../tool-access.js";
@@ -1125,6 +1126,16 @@ export async function startHttpServer(
     .setup-code code {
       white-space: pre;
     }
+    .setup-code.wrap {
+      padding-right: 72px;
+    }
+    .setup-code.wrap code {
+      white-space: normal;
+      overflow-wrap: anywhere;
+    }
+    .setup-note a {
+      color: var(--ds-blue);
+    }
     .setup-code .copy-code {
       position: absolute;
       top: 8px;
@@ -1375,6 +1386,28 @@ export async function startHttpServer(
             </div>
           </div>
         </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-header">
+        <div class="card-icon"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 3H2l8 9.46V19l4 2v-8.54L22 3z"/></svg></div>
+        <h2>Limit the Tools</h2>
+      </div>
+      <div class="card-body">
+        <p class="setup-step">A connection gets every tool by default. Add parameters to the server URL to give your assistant less.</p>
+        <p class="setup-step"><strong>Read only:</strong> nothing can be created, changed or deleted.</p>
+        <div class="setup-code wrap">
+          <code>${mcpUrl}?read_only=true</code>
+          <button class="copy-code" onclick="copyCode(this)">Copy</button>
+        </div>
+        <p class="setup-step"><strong>Call troubleshooting:</strong> read only, with just the session, diagnostics and analytics tools.</p>
+        <div class="setup-code wrap">
+          <code>${mcpUrl}?read_only=true&amp;groups=sessions,diagnostics,analytics</code>
+          <button class="copy-code" onclick="copyCode(this)">Copy</button>
+        </div>
+        <p class="setup-step"><strong>Groups:</strong> ${TOOL_GROUPS.join(", ")}.</p>
+        <p class="setup-note">In a terminal, put quotes around the URL. The limits guard against mistakes by the assistant; they don't reduce the rights of the account you sign in with. <a href="https://github.com/digitalsamba/embedded-api-mcp-server#limiting-tools">More details</a></p>
       </div>
     </div>
 
