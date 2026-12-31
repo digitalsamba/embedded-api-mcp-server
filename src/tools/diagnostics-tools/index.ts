@@ -137,8 +137,8 @@ export function registerDiagnosticsTools(): Tool[] {
 interface ParticipantDiagnostics {
   participantId: string;
   findings: string[];
-  /** True when the stats or logs name at least one problem. */
-  problems: boolean;
+  /** True when the stats or logs name at least one problem. Unset: not checked. */
+  problems?: boolean;
   /** Set when the API throttled us: the data was not checked, it is not a finding. */
   rateLimited?: { retryAfterSeconds?: number };
   rtcstats?: RtcstatsSummary;
@@ -173,7 +173,6 @@ export async function diagnoseParticipant(
   const result: ParticipantDiagnostics = {
     participantId,
     findings: [],
-    problems: false,
   };
 
   const [dump, logs] = await Promise.allSettled([

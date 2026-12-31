@@ -387,7 +387,8 @@ describe("diagnostics tools", () => {
       "p1",
     );
     expect(d.rateLimited).toEqual({ retryAfterSeconds: 47 });
-    expect(d.problems).toBe(false);
+    // false would read as "no problems"
+    expect(d).not.toHaveProperty("problems");
     expect(d.rtcstats).toBeUndefined();
     expect(d.findings).toEqual(["Not checked: the API's diagnostics rate limit was reached. Try again in 47 seconds."]);
   });
