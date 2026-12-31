@@ -13,6 +13,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   `read_only=true` leaves only tools that read, and `groups=rooms,sessions`
   leaves only those tool groups and their resources. The default is still every
   tool. The `session_start` log line records the limits (#109).
+- The start page shows how to limit the tools.
 - `list-room-sessions` takes a `live` filter, so the running session's id can be
   found before calling `end-session`.
 
