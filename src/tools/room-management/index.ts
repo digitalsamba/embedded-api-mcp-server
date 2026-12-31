@@ -895,7 +895,7 @@ export function registerRoomTools(): Tool[] {
     {
       name: "list-rooms",
       description:
-        '[Room Management - TOOL] List all rooms in your account. Use when users say: "show rooms", "list rooms", "show all rooms", "get rooms", "display rooms", "view rooms", "list meeting rooms", "get room list", "what rooms exist", "room directory", "all rooms", "my rooms". This TOOL provides the same data as the digitalsamba://rooms resource but is accessible to AI assistants. Returns array of room objects with IDs, names, settings, and join URLs.',
+        '[Room Management] List all rooms in your account. Use when users say: "show rooms", "list rooms", "show all rooms", "get rooms", "display rooms", "view rooms", "list meeting rooms", "get room list", "what rooms exist", "room directory", "all rooms", "my rooms". This TOOL provides the same data as the digitalsamba://rooms resource but is accessible to AI assistants. Returns array of room objects with IDs, names, settings, and join URLs.',
       annotations: getToolAnnotations("list-rooms", "List All Rooms"),
       inputSchema: {
         type: "object",
@@ -914,7 +914,7 @@ export function registerRoomTools(): Tool[] {
     {
       name: "get-room-details",
       description:
-        '[Room Management - TOOL] Get complete details for a specific room. Use when users say: "show room details", "get room info", "room configuration", "room settings", "what are room parameters", "describe room". Requires room_id. This TOOL provides the same data as the digitalsamba://rooms/{room_id} resource. Returns full room object with all settings, max participants, features, and URLs.',
+        '[Room Management] Get complete details for a specific room. Use when users say: "show room details", "get room info", "room configuration", "room settings", "what are room parameters", "describe room". Requires room_id. This TOOL provides the same data as the digitalsamba://rooms/{room_id} resource. Returns full room object with all settings, max participants, features, and URLs.',
       annotations: getToolAnnotations("get-room-details", "Get Room Details"),
       inputSchema: {
         type: "object",
@@ -930,7 +930,7 @@ export function registerRoomTools(): Tool[] {
     {
       name: "list-live-rooms",
       description:
-        '[Room Management - TOOL] List all rooms currently with active participants. Use when users say: "show live rooms", "active meetings", "rooms with participants", "current sessions", "who is online", "active rooms", "ongoing meetings". This TOOL provides the same data as the digitalsamba://rooms/live resource. Returns rooms with participant counts and session duration.',
+        '[Room Management] List all rooms currently with active participants. Use when users say: "show live rooms", "active meetings", "rooms with participants", "current sessions", "who is online", "active rooms", "ongoing meetings". This TOOL provides the same data as the digitalsamba://rooms/live resource. Returns rooms with participant counts and session duration.',
       annotations: getToolAnnotations("list-live-rooms", "List Live Rooms"),
       inputSchema: {
         type: "object",
@@ -1009,7 +1009,7 @@ export function registerRoomTools(): Tool[] {
     {
       name: "list-live-participants",
       description:
-        '[Room Management - TOOL] List all rooms with detailed participant information. Use when users say: "show who is in meetings", "list participants in all rooms", "active participants", "who is in which room", "all attendees". This TOOL provides the same data as the digitalsamba://rooms/live/participants resource. Returns rooms with full participant details including names and join times.',
+        '[Room Management] List the participants who are in live rooms right now, grouped by room. Use when users say: "show who is in meetings", "list participants in all rooms", "active participants", "who is in which room", "all attendees". This TOOL provides the same data as the digitalsamba://rooms/live/participants resource. Returns rooms with full participant details including names and join times.',
       annotations: getToolAnnotations(
         "list-live-participants",
         "List Live Participants",

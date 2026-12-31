@@ -73,6 +73,7 @@ src/
 ├── logger.ts             # Console logger (writes to stderr in stdio mode)
 ├── errors.ts             # Error type definitions
 ├── tool-access.ts        # Per-connection limits from the URL: ?read_only=true&groups=rooms,sessions
+├── server-instructions.ts # `instructions` sent on initialize; names only tools the connection has
 ├── tool-annotations.ts   # readOnlyHint/destructiveHint annotations for all tools
 ├── transports/
 │   ├── stdio.ts          # stdio transport
