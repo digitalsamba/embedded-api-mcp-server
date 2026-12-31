@@ -7,6 +7,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [1.10.0] - 2026-12-31
+
+Ask what went wrong in a call and get the answer from one tool,
+`investigate-session`. Assistants also get short instructions on connecting, so
+they find the right tool sooner. No tools removed or renamed.
+
 ### Added
 
 - `investigate-session`: what happened in a call, in one read. It returns the

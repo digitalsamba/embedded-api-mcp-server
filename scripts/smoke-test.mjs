@@ -30,7 +30,7 @@ import { Client } from "@modelcontextprotocol/sdk/client/index.js";
 import { StdioClientTransport } from "@modelcontextprotocol/sdk/client/stdio.js";
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), "..");
-const EXPECTED_TOOL_COUNT = 172;
+const EXPECTED_TOOL_COUNT = 173;
 
 // .env.local first (local dev secrets), then .env. Neither overrides a value
 // already exported in the environment.
@@ -205,6 +205,24 @@ async function call(tool, args = {}, { retries = 4 } = {}) {
       console.log(`       rate limited, waiting ${delay}s (${tool})`);
       await sleep(delay * 1000);
     }
+  }
+}
+
+/**
+ * Call a delete tool that confirms by read-back. When only the read-back is
+ * throttled the tool answers with a warning, not an error, so call() does not
+ * retry it. Deleting again is harmless: it is this run's own room.
+ */
+async function callConfirmed(tool, args) {
+  for (let attempt = 0; ; attempt++) {
+    const text = await call(tool, args);
+    if (/confirmed by read-back/.test(text)) return text;
+    const delay = rateLimitDelay(text);
+    if (delay === null || attempt >= 2) {
+      throw new Error(`not confirmed: ${redact(text).slice(0, 500)}`);
+    }
+    console.log(`       read-back rate limited, waiting ${delay}s (${tool})`);
+    await sleep(delay * 1000);
   }
 }
 
@@ -1041,6 +1059,21 @@ async function run() {
     );
   } else {
     await check(
+      "investigate-session reads the session in one call",
+      async () => {
+        const body = parseJson(
+          await call("investigate-session", { sessionId }),
+        );
+        must(
+          body?.session?.sessionId === sessionId,
+          "not the session asked for",
+        );
+        must(!body.missing, `parts missing: ${body.missing}`);
+        must(Array.isArray(body.participants?.results), "no participants");
+        return `${body.participants.results.length} participant(s)`;
+      },
+    );
+    await check(
       "get-session-details is the session, not the AI summary",
       async () => {
         const body = parseJson(
@@ -1185,19 +1218,17 @@ async function run() {
   });
 
   await check("delete-room-recordings confirms by read-back", async () => {
-    const text = await call("delete-room-recordings", {
+    await callConfirmed("delete-room-recordings", {
       room_id: created.roomId,
     });
-    must(/confirmed by read-back/.test(text), `got: ${text.slice(0, 160)}`);
     return "no recordings";
   });
 
   await check("delete-room-resources confirms by read-back", async () => {
-    const text = await call("delete-room-resources", {
+    await callConfirmed("delete-room-resources", {
       room_id: created.roomId,
       delete_history: "false",
     });
-    must(/confirmed by read-back/.test(text), `got: ${text.slice(0, 160)}`);
     return "room content empty";
   });
 
