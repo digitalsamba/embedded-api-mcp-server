@@ -208,6 +208,24 @@ async function call(tool, args = {}, { retries = 4 } = {}) {
   }
 }
 
+/**
+ * Call a delete tool that confirms by read-back. When only the read-back is
+ * throttled the tool answers with a warning, not an error, so call() does not
+ * retry it. Deleting again is harmless: it is this run's own room.
+ */
+async function callConfirmed(tool, args) {
+  for (let attempt = 0; ; attempt++) {
+    const text = await call(tool, args);
+    if (/confirmed by read-back/.test(text)) return text;
+    const delay = rateLimitDelay(text);
+    if (delay === null || attempt >= 2) {
+      throw new Error(`not confirmed: ${redact(text).slice(0, 500)}`);
+    }
+    console.log(`       read-back rate limited, waiting ${delay}s (${tool})`);
+    await sleep(delay * 1000);
+  }
+}
+
 /** Call a tool expecting it to fail; returns the error text. */
 async function callExpectingError(tool, args = {}) {
   try {
@@ -1200,19 +1218,17 @@ async function run() {
   });
 
   await check("delete-room-recordings confirms by read-back", async () => {
-    const text = await call("delete-room-recordings", {
+    await callConfirmed("delete-room-recordings", {
       room_id: created.roomId,
     });
-    must(/confirmed by read-back/.test(text), `got: ${text.slice(0, 160)}`);
     return "no recordings";
   });
 
   await check("delete-room-resources confirms by read-back", async () => {
-    const text = await call("delete-room-resources", {
+    await callConfirmed("delete-room-resources", {
       room_id: created.roomId,
       delete_history: "false",
     });
-    must(/confirmed by read-back/.test(text), `got: ${text.slice(0, 160)}`);
     return "room content empty";
   });
 
