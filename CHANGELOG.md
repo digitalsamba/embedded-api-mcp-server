@@ -20,6 +20,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+- A connection in use for a full year is now asked to sign in again. Its
+  session used to outlast the Digital Samba token behind it, so every call
+  failed instead.
 - The start page's status follows `/health`. It always said "Server
   operational" before.
 

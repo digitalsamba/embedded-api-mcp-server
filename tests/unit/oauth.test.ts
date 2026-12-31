@@ -755,11 +755,13 @@ describe("oauth", () => {
       };
     })();
 
-    async function newSession(): Promise<string> {
+    async function newSession(
+      dsAccessToken = "ds-access-token",
+    ): Promise<string> {
       const code = await oauth.createAuthorizationCode(
         "client-1",
         REDIRECT,
-        "ds-access-token",
+        dsAccessToken,
         undefined,
         PKCE.challenge,
         "S256",
@@ -822,6 +824,27 @@ describe("oauth", () => {
             oauth.getAccessTokenFromSession(sessionId),
           ).resolves.toBe("ds-access-token");
         }
+      });
+
+      it("ends a session in use when the Digital Samba token expires", async () => {
+        jest.useFakeTimers();
+        const DAY = 24 * 60 * 60 * 1000;
+        const claims = { exp: (Date.now() + 365 * DAY) / 1000 };
+        const token = `h.${Buffer.from(JSON.stringify(claims)).toString("base64url")}.s`;
+        const sessionId = await newSession(token);
+
+        for (let day = 14; day <= 364; day += 14) {
+          jest.advanceTimersByTime(14 * DAY);
+          await expect(
+            oauth.getAccessTokenFromSession(sessionId),
+          ).resolves.toBe(token);
+          await oauth.touchSession(sessionId);
+        }
+
+        jest.advanceTimersByTime(DAY);
+        await expect(
+          oauth.getAccessTokenFromSession(sessionId),
+        ).resolves.toBeNull();
       });
 
       it("still expires a session that is never used", async () => {

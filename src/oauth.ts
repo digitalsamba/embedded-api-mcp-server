@@ -7,6 +7,7 @@
  */
 
 import { randomBytes, createHash, timingSafeEqual } from "node:crypto";
+import { jwtClaims } from "./jwt-claims.js";
 import logger from "./logger.js";
 import { getStore, PREFIXES, TTL } from "./session-store.js";
 
@@ -779,7 +780,19 @@ export function isOAuthSessionId(token: string): boolean {
 }
 
 /**
- * Get session by ID
+ * Has the Digital Samba token behind a session expired? It is a JWT valid for
+ * a year, read from the token itself so that sessions of any age are covered.
+ * A token without a readable expiry counts as valid: the API decides.
+ */
+function dsTokenExpired(accessToken: string): boolean {
+  const exp = jwtClaims(accessToken)?.exp;
+  return typeof exp === "number" && exp * 1000 <= Date.now();
+}
+
+/**
+ * Get session by ID. Null once the session or the Digital Samba token behind
+ * it has expired, so the client gets a 401 and signs in again. touchSession
+ * keeps extending a session in use, which can outlast that token.
  */
 export async function getSession(
   sessionId: string,
@@ -787,7 +800,10 @@ export async function getSession(
   const store = getStore();
   const session = await store.get<OAuthSession>(PREFIXES.SESSION + sessionId);
 
-  if (session && session.expiresAt < Date.now()) {
+  if (
+    session &&
+    (session.expiresAt < Date.now() || dsTokenExpired(session.accessToken))
+  ) {
     // Session expired
     await store.delete(PREFIXES.SESSION + sessionId);
     return null;

@@ -13,6 +13,7 @@
  * still be attributed.
  */
 import { createHash } from "crypto";
+import { jwtClaims } from "./jwt-claims.js";
 import logger from "./logger.js";
 
 export type ToolOutcome =
@@ -47,22 +48,6 @@ export function cleanField(value: string | undefined): string | undefined {
 export function keyFingerprint(secret: string | undefined): string | undefined {
   if (!secret) return undefined;
   return createHash("sha256").update(secret).digest("hex").slice(0, 12);
-}
-
-/**
- * Read the claims of a JWT without verifying it. For logging only: the result
- * must never decide access. Returns undefined for anything that is not a JWT
- * (developer keys are UUIDs).
- */
-function jwtClaims(token: string): Record<string, unknown> | undefined {
-  const parts = token.split(".");
-  if (parts.length !== 3) return undefined;
-  try {
-    const claims = JSON.parse(Buffer.from(parts[1], "base64url").toString());
-    return claims && typeof claims === "object" ? claims : undefined;
-  } catch {
-    return undefined;
-  }
 }
 
 /**
