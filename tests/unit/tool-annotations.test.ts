@@ -13,4 +13,11 @@ describe('getToolAnnotations', () => {
     expect(annotations.idempotentHint).toBe(false);
     expect(annotations.destructiveHint).toBe(false);
   });
+
+  it('marks update-default-room-settings destructive: it changes the whole team', () => {
+    const annotations = getToolAnnotations('update-default-room-settings');
+    expect(annotations.readOnlyHint).toBe(false);
+    expect(annotations.destructiveHint).toBe(true);
+    expect(getToolAnnotations('update-room').destructiveHint).toBe(false);
+  });
 });

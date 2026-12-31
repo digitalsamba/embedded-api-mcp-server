@@ -291,6 +291,11 @@ export function registerSessionTools(): Tool[] {
             type: "number",
             description: "Number of sessions to skip for pagination",
           },
+          live: {
+            type: "boolean",
+            description:
+              "Filter for live sessions only. Use true to find the running session's id, e.g. for end-session",
+          },
         },
         required: ["roomId"],
       },
@@ -741,6 +746,7 @@ export async function executeSessionTool(
         const params = {
           limit: args.limit,
           offset: args.offset,
+          live: args.live,
         };
 
         const sessions = await apiClient.listRoomSessions(args.roomId, params);

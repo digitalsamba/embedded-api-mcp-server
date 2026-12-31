@@ -418,7 +418,7 @@ A ban covers every room of the team. Bans are made by a moderator during a live 
 ### Authentication Issues
 - **"Not authorized" error**: Ensure you have Admin role on your Digital Samba team
 - **OAuth redirect fails**: Check your browser allows popups from claude.ai
-- **Token expired**: Reconnect - tokens auto-refresh but may require re-authentication after 24 hours
+- **Token expired**: Reconnect - a sign-in lasts 30 days and is extended each time you use it, so you only need to sign in again after 30 days without use
 
 ### Common Issues
 - **"Room not found"**: Verify the room ID is correct and hasn't been deleted
@@ -443,7 +443,7 @@ The MCP server uses **OAuth 2.0** with Digital Samba as the identity provider. W
 
 **Requirements:**
 - You must have **Admin** role on your Digital Samba team
-- OAuth tokens are valid for 24 hours and auto-refresh
+- A sign-in lasts 30 days and is extended with use
 
 ---
 

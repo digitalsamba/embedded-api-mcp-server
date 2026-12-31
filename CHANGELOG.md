@@ -7,6 +7,24 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+
+- `list-room-sessions` takes a `live` filter, so the running session's id can be
+  found before calling `end-session`.
+
+### Changed
+
+- `update-default-room-settings` is now marked destructive: it changes the
+  defaults for the whole team, so clients may ask before running it.
+
+### Fixed
+
+- The setup commands on the server's start page show that server's own address.
+  The dev server's page used to give out the production one.
+- The CLI no longer overrides `DIGITAL_SAMBA_API_URL` with production when
+  `--api-url` is not given.
+- README: a sign-in lasts 30 days and is extended with use, not 24 hours.
+
 ## [1.8.1] - 2026-12-11
 
 The usage log can now say who opens each session and count OAuth users per

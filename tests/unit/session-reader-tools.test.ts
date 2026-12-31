@@ -357,6 +357,20 @@ describe('Session Reader Tools', () => {
       expect(result.isError).toBeUndefined();
     });
 
+    it('should pass the live filter to the API', async () => {
+      mockApiClient.listRoomSessions.mockResolvedValue({ data: [] });
+
+      await executeSessionTool('list-room-sessions', {
+        roomId: 'room-1',
+        live: true
+      }, mockApiClient, mockRequest);
+
+      expect(mockApiClient.listRoomSessions).toHaveBeenCalledWith(
+        'room-1',
+        expect.objectContaining({ live: true })
+      );
+    });
+
     it('should handle missing room ID', async () => {
       mockApiClient.listRoomSessions.mockRejectedValue(new Error('Room ID is required'));
 
